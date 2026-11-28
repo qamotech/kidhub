@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Magic School Bus: Soda & Mentos Geyser Lab!</title>
+  <meta name="description" content="A Magic School Bus hands-on science lab: launch soda & Mentos geysers, test variables, make predictions, and log your trials!">
+  <meta name="theme-color" content="#F59E0B">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for playful cartoon aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Bangers&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bus-yellow: #FFC72C;
+      --bus-orange: #F58220;
+      --chalkboard: #1E4620;
+      --sky-day: #78D5FA;
+      --sky-night: #17153B;
+    }
+
+    body {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive, sans-serif;
+      letter-spacing: 0.05em;
+    }
+
+    /* Chunky Cartoon Borders & Shadows */
+    .comic-box {
+      border: 4px solid #1f2937;
+      box-shadow: 6px 6px 0px #1f2937;
+    }
+    .comic-box-sm {
+      border: 3px solid #1f2937;
+      box-shadow: 4px 4px 0px #1f2937;
+    }
+    .comic-btn {
+      border: 3px solid #1f2937;
+      box-shadow: 0px 5px 0px #1f2937;
+      transition: all 0.12s ease;
+    }
+    .comic-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0px 1px 0px #1f2937;
+    }
+
+    /* 8+ Distinct CSS Animations */
+    /* 1. Bus Rumbling Bounce */
+    @keyframes bus-bounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-0.5deg); }
+      75% { transform: translateY(2px) rotate(0.5deg); }
+    }
+    .anim-bus-bounce {
+      animation: bus-bounce 1.6s infinite ease-in-out;
+    }
+
+    /* 2. Ms. Frizzle Dress Shimmer */
+    @keyframes pattern-shimmer {
+      0% { filter: hue-rotate(0deg); }
+      50% { filter: hue-rotate(45deg); }
+      100% { filter: hue-rotate(0deg); }
+    }
+    .anim-shimmer {
+      animation: pattern-shimmer 4s infinite ease-in-out;
+    }
+
+    /* 3. Liz the Lizard Waggle */
+    @keyframes lizard-wag {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(10deg) scale(1.05); }
+    }
+    .anim-lizard {
+      animation: lizard-wag 1.2s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    /* 4. Idle Bubbling Effervescence */
+    @keyframes bubble-rise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.2; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-24px) scale(1.2); opacity: 0; }
+    }
+    .anim-bubble {
+      animation: bubble-rise 1.4s infinite ease-in;
+    }
+
+    /* 5. Pressure Needle Wiggle */
+    @keyframes needle-wiggle {
+      0%, 100% { transform: rotate(var(--target-deg, 0deg)); }
+      50% { transform: rotate(calc(var(--target-deg, 0deg) + 4deg)); }
+    }
+    .anim-needle {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 6. Screen Rumble on Launch */
+    @keyframes screen-shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 4px) rotate(-0.5deg); }
+      40% { transform: translate(4px, -3px) rotate(0.5deg); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    .shake-active {
+      animation: screen-shake 0.1s infinite;
+    }
+
+    /* 7. Star Sparkler Twinkle */
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.7; }
+      50% { transform: scale(1.3) rotate(90deg); opacity: 1; }
+    }
+    .anim-twinkle {
+      animation: twinkle 1.5s infinite ease-in-out;
+    }
+
+    /* 8. 3D Card Flip for Vocab */
+    .perspective-800 {
+      perspective: 800px;
+    }
+    .flip-card-inner {
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fed7aa;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f97316;
+      border-radius: 999px;
+      border: 2px solid #1f2937;
+    }
+
+    /* ---- v2 additions: Frizzle bob, card hover, focus rings, motion safety ---- */
+    @keyframes frizzle-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .anim-frizzle-bob {
+      animation: frizzle-bob 3s ease-in-out infinite;
+    }
+    .vocab-card {
+      transition: transform 0.18s ease;
+    }
+    .vocab-card:hover {
+      transform: translateY(-3px) rotate(-0.4deg);
+    }
+    button:focus-visible, input:focus-visible, .vocab-card:focus-visible {
+      outline: 4px solid #2563EB;
+      outline-offset: 2px;
+    }
+    @media (max-width: 420px) {
+      #stageCard { min-height: 440px; }
+      #characterReaction { left: 8px; bottom: 104px; max-width: 200px; }
+    }
+    /* === v3: Features 5/6/8 (Nathan-supplied) === */
+/* ==========================================
+   FEATURE 5: VEO CUTSCENE BANNER STYLING
+   ========================================== */
+.msb-cutscene-container {
+  width: 100%;
+  max-width: 680px;
+  margin: 18px auto;
+}
+
+.msb-tv-frame {
+  position: relative;
+  background: #3B2F2F;
+  border: 4px solid #111;
+  border-radius: 18px;
+  padding: 12px 14px 16px;
+  box-shadow: 0 8px 0 #111, inset 0 2px 4px rgba(255,255,255,0.2);
+}
+
+.msb-antenna-left, .msb-antenna-right {
+  position: absolute;
+  top: -16px;
+  width: 4px;
+  height: 20px;
+  background: #222;
+  border-radius: 2px;
+}
+.msb-antenna-left { left: 45%; transform: rotate(-25deg); }
+.msb-antenna-right { right: 45%; transform: rotate(25deg); }
+
+.msb-tv-screen {
+  position: relative;
+  border: 4px solid #000;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.cutscene-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mini-bus-flight {
+  transform: translate(20px, 40px);
+  animation: busOrbit 7s infinite ease-in-out alternate;
+}
+
+.thrust-flame {
+  animation: flickerThrust 0.15s infinite alternate;
+}
+
+.animated-cloud {
+  animation: driftCloud 12s linear infinite;
+}
+
+.tv-scanlines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.18) 3px);
+  pointer-events: none;
+}
+
+.tv-caption {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFE81F;
+  border: 2px solid #000;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  box-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+}
+
+@keyframes busOrbit {
+  0%   { transform: translate(15px, 65px) rotate(4deg); }
+  50%  { transform: translate(220px, 15px) rotate(-8deg); }
+  100% { transform: translate(380px, 50px) rotate(6deg); }
+}
+
+@keyframes flickerThrust {
+  0% { transform: scaleX(0.75); opacity: 0.7; }
+  100% { transform: scaleX(1.3); opacity: 1; }
+}
+
+@keyframes driftCloud {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(550px); }
+}
+
+/* ==========================================
+   FEATURE 6: MS. FRIZZLE GEM PERSONA STYLING
+   ========================================== */
+.frizzle-gem-card {
+  width: 100%;
+  max-width: 680px;
+  margin: 20px auto;
+  background: #FFFBEA;
+  border: 4px solid #2B2D42;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #2B2D42;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.gem-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 3px dashed #E0A96D;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.gem-avatar-wrap {
+  position: relative;
+}
+
+.frizzle-portrait {
+  font-size: 32px;
+  width: 48px;
+  height: 48px;
+  background: #FFE81F;
+  border: 3px solid #2B2D42;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gem-avatar-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background: #7B2CBF;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 8px;
+  border: 1.5px solid #000;
+}
+
+.gem-titles {
+  flex: 1;
+}
+
+.frizzle-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: #2B2D42;
+}
+
+.frizzle-subtitle {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #6c757d;
+  font-weight: bold;
+}
+
+.gem-status-pill {
+  background: #E8F5E9;
+  color: #2E7D32;
+  border: 2px solid #2E7D32;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  background: #2E7D32;
+  border-radius: 50%;
+  animation: dotPulse 1.2s infinite;
+}
+
+@keyframes dotPulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+.frizzle-chatbox {
+  background: #fff;
+  border: 3px solid #2B2D42;
+  border-radius: 12px;
+  padding: 10px;
+  height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.chat-bubble {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 85%;
+}
+
+.frizzle-msg {
+  background: #FFF3CD;
+  border: 2px solid #D69E2E;
+  align-self: flex-start;
+}
+
+.user-msg {
+  background: #EBF8FF;
+  border: 2px solid #3182CE;
+  align-self: flex-end;
+}
+
+.quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.quick-btn {
+  background: #FFF;
+  border: 2px solid #2B2D42;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quick-btn:hover {
+  background: #FFE81F;
+  transform: translateY(-2px);
+}
+
+.gem-input-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.gem-input-bar input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2.5px solid #2B2D42;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+}
+
+.gem-input-bar button {
+  background: #2B2D42;
+  color: #FFE81F;
+  font-weight: 900;
+  border: 2.5px solid #2B2D42;
+  border-radius: 10px;
+  padding: 0 16px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.gem-input-bar button:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ==========================================
+   FEATURE 8: READ-ALOUD VOCABULARY STYLING
+   ========================================== */
+.vocab-tts-deck {
+  width: 100%;
+  max-width: 680px;
+  margin: 18px auto;
+  background: #E8F4F8;
+  border: 4px solid #1D3557;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #1D3557;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.deck-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1D3557;
+  margin-bottom: 10px;
+}
+
+.tts-toggle {
+  background: #fff;
+  border: 2px solid #1D3557;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vocab-tts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.tts-chip {
+  background: #FFFFFF;
+  border: 2.5px solid #1D3557;
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #1D3557;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.tts-chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1D3557;
+}
+
+.tts-chip.speaking {
+  background: #FFE81F;
+  border-color: #E63946;
+  animation: pulseCard 0.6s infinite alternate;
+}
+
+@keyframes pulseCard {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.04); }
+}
+
+.tts-readout {
+  margin-top: 10px;
+  background: #fff;
+  border: 2.5px solid #1D3557;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1D3557;
+  line-height: 1.45;
+  min-height: 42px;
+}
+
+.chip-icon { font-size: 18px; }
+.chip-word { font-size: 11px; font-weight: 800; color: #1D3557; text-align: center; }
+.chip-speaker { font-size: 9px; font-weight: 700; color: #E63946; }
+
+/* === Integration tweaks (v3): Clark class seal sizing (self-contained, CDN-independent) === */
+#clarkClassSeal {
+  width: 64px; height: 64px; object-fit: cover; flex-shrink: 0;
+  border-radius: 16px;
+}
+@media (min-width: 768px) {
+  #clarkClassSeal { width: 80px; height: 80px; }
+}
+
+/* === Integration tweaks (v3): typing in the Gem input + reduced motion === */
+#frizzleInput { user-select: text; -webkit-user-select: text; }
+.frizzle-chatbox { user-select: text; -webkit-user-select: text; }
+@media (max-width: 420px) {
+  .tv-caption { font-size: 9px; padding: 2px 8px; }
+  .deck-title { flex-wrap: wrap; gap: 6px; }
+}
+
+  </style>
+</head>
+<body class="bg-amber-100 text-gray-900 min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-700" id="pageBody">
+
+  <!-- ================= TOP HEADER BANNER ================= -->
+  <header class="bg-amber-400 border-b-4 border-gray-900 px-4 py-3 shadow-md relative z-20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo & Title -->
+      <div class="flex items-center gap-3">
+        <img id="clarkClassSeal" src="data:image/jpeg;base64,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" alt="Mr. and Mrs. Clark's Magic School Bus Science Class artwork: the rocket bus in space with two young scientists aboard" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl comic-box-sm object-cover flex-shrink-0" title="Mr. & Mrs. Clark's Magic School Bus Science Class">
+        <!-- SVG Magic Bus Mini Badge -->
+        <div class="w-14 h-14 bg-yellow-300 rounded-2xl comic-box-sm flex items-center justify-center p-1 relative overflow-hidden anim-bus-bounce">
+          <svg viewBox="0 0 100 70" class="w-full h-full drop-shadow">
+            <rect x="5" y="15" width="85" height="42" rx="8" fill="#FBBF24" stroke="#1F2937" stroke-width="4"/>
+            <rect x="65" y="22" width="22" height="20" rx="3" fill="#67E8F9" stroke="#1F2937" stroke-width="3"/>
+            <rect x="42" y="22" width="18" height="20" rx="3" fill="#67E8F9" stroke="#1F2937" stroke-width="3"/>
+            <rect x="18" y="22" width="18" height="20" rx="3" fill="#67E8F9" stroke="#1F2937" stroke-width="3"/>
+            <line x1="5" y1="46" x2="90" y2="46" stroke="#1F2937" stroke-width="3"/>
+            <circle cx="28" cy="56" r="10" fill="#374151" stroke="#1F2937" stroke-width="3"/>
+            <circle cx="72" cy="56" r="10" fill="#374151" stroke="#1F2937" stroke-width="3"/>
+            <circle cx="28" cy="56" r="4" fill="#9CA3AF"/>
+            <circle cx="72" cy="56" r="4" fill="#9CA3AF"/>
+            <circle cx="91" cy="40" r="4" fill="#EF4444"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-red-500 text-white font-comic text-xs uppercase px-2 py-0.5 rounded-full border border-gray-900 tracking-wider">Field Trip Lab</span>
+            <span class="text-xs font-bold text-gray-800 bg-yellow-200 px-2 py-0.5 rounded-full border border-yellow-500">Grades K - 2nd</span>
+          </div>
+          <h1 class="font-comic text-3xl md:text-4xl text-gray-900 tracking-wide leading-none drop-shadow-sm">
+            THE MAGIC GEYSER BUS!
+          </h1>
+        </div>
+      </div>
+
+      <!-- Audio Mute & Day/Night Mode Switch -->
+      <div class="flex items-center gap-2.5">
+        <button id="themeToggleBtn" class="comic-btn bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 text-sm" title="Toggle Day/Space Field Trip">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel" class="hidden sm:inline">Space Mode</span>
+        </button>
+
+        <button id="soundToggleBtn" class="comic-btn bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 text-sm">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">Sound: ON</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= MAIN LABORATORY CONTAINER ================= -->
+  <main class="max-w-7xl mx-auto w-full p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-grow">
+
+    <!-- LEFT COLUMN: CONTROLS & EXPERIMENT KNOBS (5 Cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- MS. FRIZZLE DIALOGUE CARD -->
+      <div class="bg-amber-300 rounded-3xl p-4 comic-box flex items-center gap-3 relative overflow-hidden">
+        <!-- Ms. Frizzle Avatar -->
+        <div class="w-24 h-24 flex-shrink-0 relative anim-frizzle-bob">
+          <!-- Ms. Frizzle portrait (v2 redraw): layered curls, skin-tone face,
+       lashes & brows, planet earrings, patterned dress, Liz on her shoulder -->
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow" role="img" aria-label="Ms. Frizzle">
+            <!-- Back hair mass: long curls falling over the shoulders -->
+            <path d="M50 5 C24 5 13.5 23 14.5 41 C15 53 12 61 16 71 C19 79 24 84 30 84 L70 84 C76 84 81 79 84 71 C88 61 85 53 85.5 41 C86.5 23 76 5 50 5 Z" fill="#EA580C" stroke="#1F2937" stroke-width="3"/>
+            <!-- Neck -->
+            <path d="M44 62 h12 v12 c0 3.5 -12 3.5 -12 0 Z" fill="#F2B880"/>
+            <!-- Dress / shoulders -->
+            <path d="M14 100 C16 85 31 77.5 50 77.5 C69 77.5 84 85 86 100 Z" fill="#7C3AED" stroke="#1F2937" stroke-width="3" class="anim-shimmer"/>
+            <!-- Dress pattern: stars & a ringed planet -->
+            <circle cx="31" cy="93" r="2.6" fill="#FDE047"/>
+            <path d="M49 87.5 l1.7 3.6 3.9.4 -3 2.6 .9 3.8 -3.5-2 -3.5 2 .9-3.8 -3-2.6 3.9-.4 Z" fill="#FDE047"/>
+            <circle cx="58" cy="95.5" r="2.4" fill="#F9A8D4"/>
+            <ellipse cx="58" cy="95.5" rx="4.8" ry="1.5" fill="none" stroke="#F9A8D4" stroke-width="1.2" transform="rotate(-18 58 95.5)"/>
+            <!-- White collar -->
+            <path d="M40.5 79 L50 88.5 L59.5 79 L55 77.8 L50 82.5 L45 77.8 Z" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+            <!-- Ears -->
+            <circle cx="28.5" cy="46" r="4.2" fill="#FFDDB8" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="71.5" cy="46" r="4.2" fill="#FFDDB8" stroke="#1F2937" stroke-width="2"/>
+            <!-- Saturn earrings -->
+            <circle cx="28.5" cy="55" r="2.4" fill="#F59E0B" stroke="#1F2937" stroke-width="1.1"/>
+            <ellipse cx="28.5" cy="55" rx="4.6" ry="1.5" fill="none" stroke="#F59E0B" stroke-width="1.2" transform="rotate(-18 28.5 55)"/>
+            <circle cx="71.5" cy="55" r="2.4" fill="#F59E0B" stroke="#1F2937" stroke-width="1.1"/>
+            <ellipse cx="71.5" cy="55" rx="4.6" ry="1.5" fill="none" stroke="#F59E0B" stroke-width="1.2" transform="rotate(-18 71.5 55)"/>
+            <!-- Face -->
+            <ellipse cx="50" cy="44" rx="21" ry="23" fill="#FFDDB8" stroke="#1F2937" stroke-width="3"/>
+            <!-- Blush -->
+            <ellipse cx="35.5" cy="53.5" rx="3.8" ry="2.3" fill="#FDA4AF" opacity="0.6"/>
+            <ellipse cx="64.5" cy="53.5" rx="3.8" ry="2.3" fill="#FDA4AF" opacity="0.6"/>
+            <!-- Eyes: whites, warm brown irises, pupils, highlights, lashes -->
+            <ellipse cx="42" cy="43" rx="4.8" ry="5.6" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.8"/>
+            <ellipse cx="58" cy="43" rx="4.8" ry="5.6" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.8"/>
+            <circle cx="42" cy="44" r="2.7" fill="#92400E"/>
+            <circle cx="58" cy="44" r="2.7" fill="#92400E"/>
+            <circle cx="42" cy="44.3" r="1.4" fill="#1F2937"/>
+            <circle cx="58" cy="44.3" r="1.4" fill="#1F2937"/>
+            <circle cx="41" cy="42.4" r="0.9" fill="#FFFFFF"/>
+            <circle cx="57" cy="42.4" r="0.9" fill="#FFFFFF"/>
+            <!-- Brows -->
+            <path d="M36.5 33.8 Q42 31.4 47.5 33.8" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M52.5 33.8 Q58 31.4 63.5 33.8" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Nose -->
+            <path d="M50.6 47.5 Q52.2 50.2 50.2 52" fill="none" stroke="#DBA06B" stroke-width="1.7" stroke-linecap="round"/>
+            <!-- Open smile with teeth -->
+            <path d="M39.5 55.5 Q50 67.5 60.5 55.5 Q50 61 39.5 55.5 Z" fill="#9A3412" stroke="#1F2937" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M42.2 57.4 Q50 61.6 57.8 57.4 Q50 59.9 42.2 57.4 Z" fill="#FFFFFF"/>
+            <!-- Glasses -->
+            <circle cx="42" cy="43" r="8.2" fill="rgba(255,255,255,0.10)" stroke="#F59E0B" stroke-width="2.6"/>
+            <circle cx="58" cy="43" r="8.2" fill="rgba(255,255,255,0.10)" stroke="#F59E0B" stroke-width="2.6"/>
+            <path d="M50.2 41.6 Q50 40.4 49.8 41.6" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
+            <path d="M33.8 41 L26.8 39.4" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M66.2 41 L73.2 39.4" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Front curls framing the face -->
+            <circle cx="30" cy="27" r="7" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="40" cy="17.5" r="7.5" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="52" cy="15" r="7" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="63" cy="18" r="7" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="70.5" cy="27.5" r="6.5" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="27.5" cy="39" r="5.5" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="72.5" cy="39" r="5.5" fill="#F97316" stroke="#1F2937" stroke-width="2"/>
+            <circle cx="45" cy="20.5" r="3.2" fill="#FB923C"/>
+            <circle cx="59" cy="21.5" r="2.8" fill="#FB923C"/>
+            <!-- Liz the Lizard riding on her shoulder -->
+            <g>
+              <path d="M74 91 Q67 96 64.5 91.5" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round"/>
+              <ellipse cx="75" cy="88" rx="6.5" ry="4" fill="#22C55E" stroke="#1F2937" stroke-width="1.8"/>
+              <circle cx="81.5" cy="85" r="3" fill="#22C55E" stroke="#1F2937" stroke-width="1.8"/>
+              <circle cx="82.4" cy="84.4" r="0.9" fill="#1F2937"/>
+              <path d="M71.5 91.5 l-1.4 2.6 M78 92 l.4 2.8" stroke="#1F2937" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Speech Bubble -->
+        <div class="bg-white rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex-grow relative">
+          <div class="absolute -left-2.5 top-6 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-r-8 border-r-white z-10"></div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-comic text-emerald-800 text-lg leading-tight">MS. FRIZZLE SAYS:</span>
+            <span class="text-xs bg-yellow-200 text-yellow-900 font-bold px-2 py-0.5 rounded-full border border-yellow-400">Class Motto</span>
+          </div>
+          <p id="frizzleQuote" class="text-xs md:text-sm font-bold text-gray-800 leading-snug">
+            "Take chances, make mistakes, and get messy! Let's choose our soda mixture!"
+          </p>
+        </div>
+      </div>
+
+      <!-- SCIENTIFIC VARIABLE CONTROLS CARD -->
+      <div class="bg-white rounded-3xl p-5 comic-box flex flex-col gap-4 border-4 border-gray-900 shadow-xl">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-gray-300 pb-2">
+          <h2 class="font-comic text-2xl text-amber-600 flex items-center gap-2">
+            <span>🧪</span> FIELD TRIP VARIABLES
+          </h2>
+          <span class="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-bold border border-blue-300">
+            K-2 Scientific Method
+          </span>
+        </div>
+
+        <!-- VARIABLE 1: SODA TYPE -->
+        <div>
+          <label class="block text-sm font-extrabold text-gray-800 mb-1.5 flex items-center gap-1.5">
+            <span class="text-lg">🥤</span> 1. Pick Your Soda (Formula):
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="sodaDietBtn" class="comic-btn bg-emerald-100 hover:bg-emerald-200 text-emerald-950 p-2.5 rounded-2xl flex flex-col items-center justify-center border-emerald-800 ring-4 ring-emerald-500">
+              <span class="text-2xl">✨</span>
+              <span class="font-bold text-sm">Diet Cola</span>
+              <span class="text-[11px] font-semibold text-emerald-700">Less Surface Tension! (Higher!)</span>
+            </button>
+            <button id="sodaRegBtn" class="comic-btn bg-gray-100 hover:bg-gray-200 text-gray-900 p-2.5 rounded-2xl flex flex-col items-center justify-center border-gray-700">
+              <span class="text-2xl">🍯</span>
+              <span class="font-bold text-sm">Regular Cola</span>
+              <span class="text-[11px] font-semibold text-gray-600">Sugary & Heavy!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VARIABLE 2: DISH SOAP MODIFIER -->
+        <div class="bg-blue-50 p-3.5 rounded-2xl border-2 border-blue-200">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-sm font-extrabold text-blue-950 flex items-center gap-1.5">
+              <span class="text-lg">🫧</span> 2. Magic Secret: Dawn Dish Soap?
+            </label>
+            <span id="soapBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 border">NONE</span>
+          </div>
+          <p class="text-xs text-blue-700 mb-2">Soap traps CO₂ gas in sticky film bubbles to create a giant slow foam volcano mountain!</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="soapOffBtn" class="comic-btn bg-white hover:bg-gray-100 text-gray-800 py-2 rounded-xl font-bold text-xs border-gray-400 ring-2 ring-gray-600">
+              No Soap (Instant Jet 🚀)
+            </button>
+            <button id="soapOnBtn" class="comic-btn bg-cyan-200 hover:bg-cyan-300 text-cyan-900 py-2 rounded-xl font-bold text-xs border-cyan-800">
+              + Dawn Soap (Foam Volcano 🌋)
+            </button>
+          </div>
+        </div>
+
+        <!-- VARIABLE 3: 3 LID HOLE SIZES (APERTURE RESTRICTOR) -->
+        <div>
+          <label class="block text-sm font-extrabold text-gray-800 mb-1.5 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="text-lg">🎯</span> 3. Nozzle Hole Size (Pressure Cap):</span>
+            <span id="nozzleLabel" class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full font-bold border border-yellow-400">Medium (Best Reach)</span>
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Wide -->
+            <button id="nozzleWide" class="comic-btn bg-amber-50 hover:bg-amber-100 p-2 rounded-2xl flex flex-col items-center text-center">
+              <div class="w-8 h-8 rounded-full border-4 border-amber-600 bg-amber-200 flex items-center justify-center font-bold text-xs">
+                ⭕
+              </div>
+              <span class="font-bold text-xs mt-1">Wide</span>
+              <span class="text-[10px] text-gray-500">28mm Mouth</span>
+            </button>
+
+            <!-- Medium Restrictor -->
+            <button id="nozzleMed" class="comic-btn bg-amber-200 hover:bg-amber-300 p-2 rounded-2xl flex flex-col items-center text-center ring-4 ring-amber-500">
+              <div class="w-8 h-8 rounded-full border-4 border-amber-700 bg-amber-400 flex items-center justify-center font-bold text-xs">
+                🎯
+              </div>
+              <span class="font-bold text-xs mt-1">Medium</span>
+              <span class="text-[10px] text-gray-700">10mm Spout</span>
+            </button>
+
+            <!-- Pin Hole -->
+            <button id="nozzlePin" class="comic-btn bg-amber-50 hover:bg-amber-100 p-2 rounded-2xl flex flex-col items-center text-center">
+              <div class="w-8 h-8 rounded-full border-4 border-amber-800 bg-amber-300 flex items-center justify-center font-bold text-xs">
+                📍
+              </div>
+              <span class="font-bold text-xs mt-1">Pin Hole</span>
+              <span class="text-[10px] text-gray-500">3mm Jet</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VARIABLE 4: MENTOS CANDY COUNT -->
+        <div class="bg-amber-50 p-3 rounded-2xl border-2 border-amber-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-sm font-extrabold text-amber-950 flex items-center gap-1.5">
+              <span>🍬</span> 4. Mentos Candies to Drop:
+            </label>
+            <span id="mentosVal" class="font-comic text-2xl text-red-600 bg-white px-3 py-0.5 rounded-xl border-2 border-gray-800 shadow-sm">
+              5
+            </span>
+          </div>
+          <input type="range" id="mentosRange" min="1" max="7" value="5" aria-label="Number of Mentos candies" class="w-full h-4 bg-amber-200 rounded-lg appearance-none cursor-pointer accent-orange-500 border-2 border-gray-800">
+          <div class="flex justify-between text-[11px] font-bold text-amber-800 mt-1">
+            <span>1 (Little Fizz)</span>
+            <span>4 (Standard)</span>
+            <span>7 (MEGA GEYSER!)</span>
+          </div>
+        </div>
+
+        <!-- VARIABLE 5: PREDICTION (HYPOTHESIS) -->
+        <div class="bg-purple-50 p-3.5 rounded-2xl border-2 border-purple-200">
+          <label class="block text-sm font-extrabold text-purple-950 mb-1.5 flex items-center gap-1.5">
+            <span class="text-lg">🔮</span> 5. Make a Prediction! How high will it fly?
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="predLow" class="comic-btn bg-white hover:bg-purple-100 py-2 rounded-xl font-bold text-xs" aria-pressed="false">🌱 Small<br><span class="font-semibold text-gray-500">under 10 ft</span></button>
+            <button id="predMid" class="comic-btn bg-white hover:bg-purple-100 py-2 rounded-xl font-bold text-xs" aria-pressed="false">🌳 Tree-High<br><span class="font-semibold text-gray-500">10–20 ft</span></button>
+            <button id="predHigh" class="comic-btn bg-white hover:bg-purple-100 py-2 rounded-xl font-bold text-xs" aria-pressed="false">🚀 Sky-High<br><span class="font-semibold text-gray-500">over 20 ft</span></button>
+          </div>
+          <p id="predictionEcho" class="text-[11px] font-bold text-purple-700 mt-1.5">Scientists always guess first — pick one!</p>
+        </div>
+
+        <!-- BIG LAUNCH BUTTON -->
+        <div class="pt-1">
+          <button id="launchBtn" class="comic-btn w-full bg-gradient-to-r from-red-500 via-orange-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white font-comic text-2xl md:text-3xl py-4 rounded-3xl flex items-center justify-center gap-3 tracking-wider shadow-lg">
+            <span>🚀</span> PULL THE PIN & LAUNCH! <span>💥</span>
+          </button>
+          <button id="resetBtn" class="mt-2 w-full text-center text-xs font-bold text-gray-600 hover:text-gray-900 underline py-1">
+            🔄 Reset Experiment Setup
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: SIMULATOR CANVAS STAGE & LIVE METRICS (7 Cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- STAGE CONTAINER WITH CANVAS & OVERLAYS -->
+      <div id="stageCard" class="bg-sky-200 rounded-3xl comic-box p-3 md:p-4 relative overflow-hidden flex flex-col justify-between min-h-[480px] md:min-h-[580px] border-4 border-gray-900 transition-colors duration-700 shadow-2xl">
+        
+        <!-- TOP HUD: HEIGHT RECORD & PRESSURE GAUGE -->
+        <div class="flex items-center justify-between gap-2 z-10">
+          <!-- Height Apex Tag -->
+          <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-2.5 comic-box-sm flex items-center gap-2">
+            <div class="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center text-xl border-2 border-gray-800 font-bold">
+              📏
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-gray-500 uppercase">Geyser Peak Height</div>
+              <div class="font-comic text-2xl md:text-3xl text-emerald-600 leading-none">
+                <span id="currentHeight">0.0</span> <span class="text-sm font-sans font-bold">ft</span>
+                <span class="text-xs text-gray-500 font-sans">(Record: <span id="recordHeight">0.0</span> ft)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pressure Gauge Needle Widget -->
+          <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-2 comic-box-sm flex items-center gap-2">
+            <div class="relative w-12 h-12 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <!-- Gauge Dial Arc -->
+                <path d="M 20 80 A 40 40 0 1 1 80 80" fill="none" stroke="#E5E7EB" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 20 80 A 40 40 0 0 1 50 10" fill="none" stroke="#10B981" stroke-width="12" stroke-linecap="round"/>
+                <path d="M 50 10 A 40 40 0 0 1 80 80" fill="none" stroke="#EF4444" stroke-width="12" stroke-linecap="round"/>
+                <circle cx="50" cy="50" r="6" fill="#1F2937"/>
+                <!-- Needle -->
+                <line id="gaugeNeedle" x1="50" y1="50" x2="50" y2="18" stroke="#1F2937" stroke-width="4" stroke-linecap="round" class="anim-needle" style="transform-origin: 50px 50px; transform: rotate(-45deg);"/>
+              </svg>
+            </div>
+            <div class="pr-1 text-right">
+              <div class="text-[10px] font-bold text-gray-500 uppercase">PSI Pressure</div>
+              <div id="pressureVal" class="font-comic text-xl text-orange-600 leading-none">0 PSI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATOR CANVAS: Particles, Fluid, Heights -->
+        <div class="relative w-full flex-grow my-2 flex items-center justify-center overflow-hidden">
+          <canvas id="geyserCanvas" class="w-full h-full block rounded-2xl"></canvas>
+
+          <!-- CARTOON REACTION POPUPS (Carlos / Arnold / Wanda) -->
+          <div id="characterReaction" class="absolute bottom-28 left-6 bg-white rounded-2xl p-2.5 comic-box-sm flex items-center gap-2 max-w-[240px] opacity-0 transition-opacity duration-300 pointer-events-none z-20">
+            <span id="charEmoji" class="text-3xl">😱</span>
+            <div>
+              <div id="charName" class="font-comic text-amber-700 text-sm leading-tight">ARNOLD:</div>
+              <div id="charQuote" class="text-xs font-bold text-gray-800 leading-tight">"I knew I should've stayed home today!"</div>
+            </div>
+          </div>
+
+          <!-- CELEBRATION BANNER FOR RECORD ERUPTIONS -->
+          <div id="recordBanner" class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-400 border-4 border-gray-900 px-6 py-3 rounded-3xl comic-box text-center pointer-events-none transform scale-0 transition-transform duration-500 z-30">
+            <div class="text-2xl">🌟 🚀 🎈</div>
+            <div class="font-comic text-3xl md:text-4xl text-red-600 leading-none drop-shadow">NEW CLASS RECORD!</div>
+            <div id="recordBannerHeight" class="font-comic text-2xl text-gray-900 leading-none mt-0.5"></div>
+            <div class="text-xs font-extrabold text-gray-900 mt-1">"Hit it, Liz! That is astronomical!"</div>
+          </div>
+        </div>
+
+        <!-- BOTTOM STAGE LAUNCHPAD BAR -->
+        <div class="bg-emerald-600 border-4 border-gray-900 rounded-2xl p-2 px-3 text-white flex items-center justify-between text-xs font-bold shadow-md z-10">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span>Launchpad Pad #1: Walkerville Elementary Field</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-3 text-emerald-100">
+            <span>CO₂ Nucleation Chamber</span>
+            <span>•</span>
+            <span id="apertureStatusText">Aperture: 10mm (High Jet)</span>
+          </div>
+          <button id="snapshotBtn" class="comic-btn bg-sky-400 hover:bg-sky-300 text-gray-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg flex-shrink-0 ml-2">📸 Save Pic</button>
+        </div>
+
+      </div>
+
+      <!-- KID-FRIENDLY RESULT EXPLANATION STRIP -->
+      <div id="explanationBox" class="bg-yellow-200 border-3 border-gray-900 rounded-2xl p-3 comic-box-sm flex items-center gap-3">
+        <span class="text-3xl">🔍</span>
+        <div>
+          <span class="font-comic text-base text-gray-900">WHAT JUST HAPPENED?</span>
+          <p id="scienceExplanation" class="text-xs font-bold text-gray-800 leading-snug">
+            Configure your soda bottle variables on the left, then hit "PULL THE PIN & LAUNCH!" to discover how fast trapped carbon dioxide escapes!
+          </p>
+          <p id="predictionVerdict" class="text-xs font-extrabold text-purple-800 mt-1 hidden"></p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= LAB NOTEBOOK: TRIAL LOG ================= -->
+  <section class="max-w-7xl mx-auto w-full px-3 md:px-6 pb-2">
+    <div class="bg-white p-5 rounded-3xl comic-box border-4 border-gray-900">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 class="font-comic text-2xl text-purple-700 flex items-center gap-2">
+          <span>📓</span> MY LAB NOTEBOOK
+        </h2>
+        <div class="flex items-center gap-2">
+          <span id="trialCount" class="text-xs bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full font-bold border border-purple-300">0 trials</span>
+          <button id="clearTrialsBtn" class="comic-btn bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold px-2.5 py-1.5 rounded-xl">🗑️ Clear Log</button>
+        </div>
+      </div>
+      <p class="text-xs font-bold text-gray-600 mb-2">Real scientists write down EVERY trial. Your launches are saved here automatically — ⭐ marks your best geyser!</p>
+      <div class="grid grid-cols-6 gap-1 text-[10px] md:text-xs font-extrabold text-gray-500 uppercase px-2">
+        <span>#</span><span>Soda</span><span>Soap</span><span>Nozzle</span><span>Mentos</span><span class="text-right">Height</span>
+      </div>
+      <div id="trialLogBody" class="flex flex-col divide-y divide-dashed divide-gray-200">
+        <p class="text-sm font-bold text-gray-400 py-3 px-2">No trials yet — launch your first geyser! 🚀</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURE 9 (v3.2): EXPERIMENT JOURNAL ================= -->
+  <section class="max-w-7xl mx-auto w-full px-3 md:px-6 pb-2">
+    <div class="bg-white p-5 rounded-3xl comic-box border-4 border-gray-900">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 class="font-comic text-2xl text-teal-700 flex items-center gap-2">
+          <span>📔</span> EXPERIMENT JOURNAL — DRAW YOUR RESULTS!
+        </h2>
+        <span id="jrnlCount" class="text-xs bg-teal-100 text-teal-800 px-2.5 py-1 rounded-full font-bold border border-teal-300">0 entries</span>
+      </div>
+      <p class="text-xs font-bold text-gray-600 mb-3">Real scientists sketch what they SEE. After each eruption: draw your geyser, record the recipe, and save the page. Your journal lives on this device! 🎨</p>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2" id="jrnlTools">
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800 ring-4 ring-gray-700" data-color="#111827" style="background:#111827" title="Black"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#DC2626" style="background:#DC2626" title="Red"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#EA580C" style="background:#EA580C" title="Orange"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#F59E0B" style="background:#F59E0B" title="Amber"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#16A34A" style="background:#16A34A" title="Green"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#2563EB" style="background:#2563EB" title="Blue"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#9333EA" style="background:#9333EA" title="Purple"></button>
+            <button type="button" class="jrnl-color comic-btn w-8 h-8 rounded-full border-2 border-gray-800" data-color="#EC4899" style="background:#EC4899" title="Pink"></button>
+            <span class="mx-1 text-gray-300 font-black">|</span>
+            <button type="button" class="jrnl-size comic-btn bg-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl" data-size="3">✏️ Thin</button>
+            <button type="button" class="jrnl-size comic-btn bg-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl ring-2 ring-gray-700" data-size="7">🖊️ Medium</button>
+            <button type="button" class="jrnl-size comic-btn bg-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl" data-size="14">🖍️ Thick</button>
+            <button type="button" id="jrnlEraser" class="comic-btn bg-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl">🧽 Eraser</button>
+            <button type="button" id="jrnlClear" class="comic-btn bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold px-2.5 py-1.5 rounded-xl">🗑️ Clear Drawing</button>
+          </div>
+          <canvas id="jrnlCanvas" width="720" height="480" style="width:100%;height:auto;display:block" class="w-full h-auto block rounded-2xl border-2 border-gray-300 bg-white touch-none cursor-crosshair"></canvas>
+          <p class="text-[11px] font-bold text-gray-500 mt-1.5">✍️ Draw with your finger or mouse — sketch the bottle, the spray, and how HIGH it went!</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <button type="button" id="jrnlUseLast" class="comic-btn bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold px-3 py-2 rounded-xl self-start">↩️ Use my last launch (fills soda, Mentos &amp; height)</button>
+          <p id="jrnlHint" class="text-[11px] font-bold text-teal-700 hidden"></p>
+          <label class="text-xs font-extrabold text-gray-700">🧑‍🔬 Scientist name
+            <input id="jrnlName" type="text" maxlength="24" placeholder="e.g. Ne'ala" class="mt-1 w-full border-2 border-gray-300 rounded-xl px-3 py-2 font-bold text-sm">
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="text-xs font-extrabold text-gray-700">🥤 Soda
+              <select id="jrnlSoda" class="mt-1 w-full border-2 border-gray-300 rounded-xl px-2 py-2 font-bold text-sm">
+                <option value="Diet Cola">Diet Cola</option>
+                <option value="Regular Cola">Regular Cola</option>
+              </select>
+            </label>
+            <label class="text-xs font-extrabold text-gray-700">🍬 Mentos
+              <select id="jrnlMentos" class="mt-1 w-full border-2 border-gray-300 rounded-xl px-2 py-2 font-bold text-sm">
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+                <option selected>5</option><option>6</option><option>7</option>
+              </select>
+            </label>
+            <label class="text-xs font-extrabold text-gray-700">📏 Height (ft)
+              <input id="jrnlHeight" type="number" min="0" max="60" step="0.1" placeholder="0.0" class="mt-1 w-full border-2 border-gray-300 rounded-xl px-2 py-2 font-bold text-sm">
+            </label>
+          </div>
+          <label class="text-xs font-extrabold text-gray-700">👀 What I noticed
+            <textarea id="jrnlNote" rows="3" maxlength="220" placeholder="The spray went sideways! Diet soda went higher than last time…" class="mt-1 w-full border-2 border-gray-300 rounded-xl px-3 py-2 font-bold text-sm"></textarea>
+          </label>
+          <button type="button" id="jrnlSave" class="comic-btn bg-teal-500 hover:bg-teal-400 text-white font-comic text-xl py-3 rounded-2xl tracking-wide">💾 SAVE JOURNAL ENTRY</button>
+        </div>
+      </div>
+      <div id="jrnlEntries" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+        <p class="text-sm font-bold text-gray-400 py-2">No journal pages yet — launch a geyser, draw it, save it! 🚀</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto w-full px-3 md:px-6">
+<!-- ==========================================
+     FEATURE 5: VEO / IMAGEN RETRO CUTSCENE BANNER
+     ========================================== -->
+<div class="msb-cutscene-container">
+  <div class="msb-tv-frame">
+    <div class="msb-antenna-left"></div>
+    <div class="msb-antenna-right"></div>
+    <div class="msb-tv-screen" id="tvScreen">
+      <!-- Animated SVG Scene acting as custom Veo/Imagen style-consistent cutscene -->
+      <svg viewBox="0 0 500 200" class="cutscene-svg" id="cutsceneSvg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#191970"/>
+            <stop offset="60%" stop-color="#4B0082"/>
+            <stop offset="100%" stop-color="#87CEEB"/>
+          </linearGradient>
+        </defs>
+        <rect width="500" height="200" fill="url(#skyGrad)"/>
+        <!-- Starfield & Clouds -->
+        <g class="animated-stars">
+          <circle cx="45" cy="30" r="2" fill="#fff" opacity="0.8"/>
+          <circle cx="120" cy="50" r="1.5" fill="#fff" opacity="0.9"/>
+          <circle cx="280" cy="25" r="2.5" fill="#FFE81F" opacity="0.9"/>
+          <circle cx="430" cy="40" r="1.8" fill="#fff" opacity="0.8"/>
+        </g>
+        <path class="animated-cloud" d="M -50 140 Q -30 110 0 130 Q 30 100 60 130 Q 90 110 110 140 Z" fill="#ffffffcc"/>
+
+        <!-- The Magic School Bus Rocket Flight Path -->
+        <g id="miniBusFlyer" class="mini-bus-flight">
+          <!-- Jet blast flame -->
+          <polygon points="10,45 -20,40 -10,50 -25,52 -5,55" fill="#FF4500" class="thrust-flame"/>
+          <!-- Bus Body -->
+          <rect x="10" y="30" width="70" height="32" rx="6" fill="#F8B800" stroke="#000" stroke-width="2.5"/>
+          <rect x="14" y="35" width="16" height="14" rx="2" fill="#87CEEB" stroke="#000" stroke-width="1.5"/>
+          <rect x="34" y="35" width="16" height="14" rx="2" fill="#87CEEB" stroke="#000" stroke-width="1.5"/>
+          <rect x="54" y="35" width="18" height="14" rx="2" fill="#87CEEB" stroke="#000" stroke-width="1.5"/>
+          <line x1="10" y1="52" x2="80" y2="52" stroke="#000" stroke-width="2"/>
+          <circle cx="26" cy="62" r="7" fill="#333" stroke="#000" stroke-width="2"/>
+          <circle cx="64" cy="62" r="7" fill="#333" stroke="#000" stroke-width="2"/>
+          <!-- Liz on the bumper -->
+          <ellipse cx="78" cy="44" rx="4" ry="3" fill="#32CD32"/>
+        </g>
+        <!-- Ground / Outdoor Lab Grass -->
+        <rect x="0" y="175" width="500" height="25" fill="#2E8B57"/>
+      </svg>
+      <div class="tv-scanlines"></div>
+      <div class="tv-caption" id="cutsceneCaption">FIELD TRIP CAM: ORBITING THE SODA GEYSER!</div>
+    </div>
+  </div>
+</div>
+
+  </section>
+
+  <!-- ================= VOCABULARY CLICK-TO-REVEAL SECTION ================= -->
+  <section class="max-w-7xl mx-auto w-full px-3 md:px-6 py-6">
+    <div class="bg-emerald-800 text-white p-5 rounded-3xl comic-box border-4 border-gray-900 relative overflow-hidden">
+      
+      <!-- Sparkle Decors -->
+      <div class="absolute -right-4 -bottom-4 text-emerald-700 text-8xl font-comic select-none opacity-40 pointer-events-none">CO₂</div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 border-b-2 border-emerald-600 pb-3">
+        <div>
+          <span class="bg-yellow-400 text-gray-900 font-comic text-xs uppercase px-2.5 py-0.5 rounded-full border border-gray-900">
+            Field Trip Lab Flashcards
+          </span>
+          <h2 class="font-comic text-2xl md:text-3xl text-yellow-300 mt-1 flex items-center gap-2">
+            <span>📚</span> MS. FRIZZLE'S 5 BIG SCIENCE WORDS
+          </h2>
+        </div>
+        <p class="text-xs text-emerald-200 font-bold max-w-sm">
+          Tap or click any card to flip it over and reveal the secret kid-friendly explanation!
+        </p>
+      </div>
+
+      <!-- 5 Interactive Flip Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        
+        <!-- Word 1: Nucleation Site -->
+        <div class="perspective-800 cursor-pointer vocab-card" data-card="1">
+          <div class="flip-card-inner relative w-full h-44 rounded-2xl">
+            <!-- Front -->
+            <div class="flip-card-front absolute inset-0 bg-yellow-300 text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-between items-center text-center">
+              <span class="text-3xl">🕳️🍬</span>
+              <div class="font-comic text-lg text-red-600 leading-tight">NUCLEATION SITE</div>
+              <span class="text-[10px] bg-yellow-100 font-bold px-2 py-0.5 rounded-full border border-yellow-500">Tap to Reveal!</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back absolute inset-0 bg-white text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-center items-center text-center">
+              <span class="text-xl">🔬</span>
+              <p class="text-[11px] font-extrabold text-emerald-800 leading-tight">
+                Microscopic bumpy craters on Mentos candy that give bubbles a cozy home to grow super fast!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Word 2: Carbon Dioxide -->
+        <div class="perspective-800 cursor-pointer vocab-card" data-card="2">
+          <div class="flip-card-inner relative w-full h-44 rounded-2xl">
+            <!-- Front -->
+            <div class="flip-card-front absolute inset-0 bg-cyan-300 text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-between items-center text-center">
+              <span class="text-3xl">🫧💨</span>
+              <div class="font-comic text-lg text-cyan-900 leading-tight">CARBON DIOXIDE (CO₂)</div>
+              <span class="text-[10px] bg-cyan-100 font-bold px-2 py-0.5 rounded-full border border-cyan-500">Tap to Reveal!</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back absolute inset-0 bg-white text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-center items-center text-center">
+              <span class="text-xl">🥤</span>
+              <p class="text-[11px] font-extrabold text-cyan-800 leading-tight">
+                The invisible fizzy gas trapped inside every soda bottle waiting to burst free into the air!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Word 3: Surface Tension -->
+        <div class="perspective-800 cursor-pointer vocab-card" data-card="3">
+          <div class="flip-card-inner relative w-full h-44 rounded-2xl">
+            <!-- Front -->
+            <div class="flip-card-front absolute inset-0 bg-purple-300 text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-between items-center text-center">
+              <span class="text-3xl">🧼💧</span>
+              <div class="font-comic text-lg text-purple-900 leading-tight">SURFACE TENSION</div>
+              <span class="text-[10px] bg-purple-100 font-bold px-2 py-0.5 rounded-full border border-purple-500">Tap to Reveal!</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back absolute inset-0 bg-white text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-center items-center text-center">
+              <span class="text-xl">🛡️</span>
+              <p class="text-[11px] font-extrabold text-purple-800 leading-tight">
+                The invisible stretchy skin on water and soda. Soap and diet soda break it down so bubbles fly!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Word 4: Physical Change -->
+        <div class="perspective-800 cursor-pointer vocab-card" data-card="4">
+          <div class="flip-card-inner relative w-full h-44 rounded-2xl">
+            <!-- Front -->
+            <div class="flip-card-front absolute inset-0 bg-orange-300 text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-between items-center text-center">
+              <span class="text-3xl">🔄⚡</span>
+              <div class="font-comic text-lg text-orange-900 leading-tight">PHYSICAL CHANGE</div>
+              <span class="text-[10px] bg-orange-100 font-bold px-2 py-0.5 rounded-full border border-orange-500">Tap to Reveal!</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back absolute inset-0 bg-white text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-center items-center text-center">
+              <span class="text-xl">🧪</span>
+              <p class="text-[11px] font-extrabold text-orange-800 leading-tight">
+                No new chemicals are made! The soda and candy are still the same—gas just escaped in a hurry!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Word 5: Pressure -->
+        <div class="perspective-800 cursor-pointer vocab-card" data-card="5">
+          <div class="flip-card-inner relative w-full h-44 rounded-2xl">
+            <!-- Front -->
+            <div class="flip-card-front absolute inset-0 bg-rose-300 text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-between items-center text-center">
+              <span class="text-3xl">💥⏱️</span>
+              <div class="font-comic text-lg text-rose-900 leading-tight">PRESSURE</div>
+              <span class="text-[10px] bg-rose-100 font-bold px-2 py-0.5 rounded-full border border-rose-500">Tap to Reveal!</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-back absolute inset-0 bg-white text-gray-900 rounded-2xl p-3 border-3 border-gray-900 comic-box-sm flex flex-col justify-center items-center text-center">
+              <span class="text-xl">🚀</span>
+              <p class="text-[11px] font-extrabold text-rose-800 leading-tight">
+                The big pushing power built up when millions of bubbles try to squeeze out of a tiny opening all at once!
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto w-full px-3 md:px-6 pb-2">
+<!-- ==========================================
+     FEATURE 6: MS. FRIZZLE SCIENCE COACH "GEM"
+     ========================================== -->
+<div class="frizzle-gem-card">
+  <div class="gem-header">
+    <div class="gem-avatar-wrap">
+      <div class="gem-avatar-badge">GEM</div>
+      <div class="frizzle-portrait">👩‍🦰⚡</div>
+    </div>
+    <div class="gem-titles">
+      <h3 class="frizzle-title">Ms. Frizzle's Science Advisor</h3>
+      <p class="frizzle-subtitle">Direct line to the Walkerville Elementary Coach Gem</p>
+    </div>
+    <div class="gem-status-pill"><span class="pulse-dot"></span> LIVE</div>
+  </div>
+
+  <div class="frizzle-chatbox" id="frizzleChatLog">
+    <div class="chat-bubble frizzle-msg">
+      <strong>Ms. Frizzle:</strong> "Hop on the bus, class! Ask me any question about our soda bubbles, pressure, or what happens when we tweak the launch nozzle!"
+    </div>
+  </div>
+
+  <!-- Quick inquiry prompts tailored for K-2nd graders -->
+  <div class="quick-questions">
+    <button class="quick-btn" onclick="askFrizzle('Why does diet soda go higher?')">🥤 Why diet soda?</button>
+    <button class="quick-btn" onclick="askFrizzle('What does dish soap do?')">🧼 What about soap?</button>
+    <button class="quick-btn" onclick="askFrizzle('Is this a real explosion?')">💥 Is it a bomb?</button>
+    <button class="quick-btn" onclick="askFrizzle('Why small nozzle hole?')">🎯 Why small hole?</button>
+  </div>
+
+  <div class="gem-input-bar">
+    <input type="text" id="frizzleInput" placeholder="Ask Ms. Frizzle a science question..." onkeydown="if(event.key==='Enter') sendGemQuery()"/>
+    <button id="frizzleSendBtn" onclick="sendGemQuery()">ASK!</button>
+  </div>
+</div>
+
+<!-- ==========================================
+     FEATURE 8: K-2 READ-ALOUD VOCABULARY BAR
+     ========================================== -->
+<div class="vocab-tts-deck">
+  <div class="deck-title">
+    <span>🔤 Tap Any Word — See How to Say It &amp; What It Means!</span>
+    <span class="tts-toggle">5 Big Words</span>
+  </div>
+  <div class="vocab-tts-grid">
+    <button class="tts-chip" onclick="readVocabAloud('Nucleation Site', 'NEW-clee-AY-shun site: Tiny microscopic craters on the Mentos where gas bubbles instantly form and escape!')">
+      <span class="chip-icon">🕳️</span>
+      <span class="chip-word">Nucleation Site</span>
+      <span class="chip-speaker">👀 Tap to See</span>
+    </button>
+    <button class="tts-chip" onclick="readVocabAloud('Carbon Dioxide', 'Carbon dye-OX-ide: The invisible gas trapped inside the soda bottle that wants to break free!')">
+      <span class="chip-icon">🫧</span>
+      <span class="chip-word">Carbon Dioxide (CO₂)</span>
+      <span class="chip-speaker">👀 Tap to See</span>
+    </button>
+    <button class="tts-chip" onclick="readVocabAloud('Surface Tension', 'SUR-face TEN-shun: Like an invisible elastic stretchy skin holding the liquid together.')">
+      <span class="chip-icon">🌊</span>
+      <span class="chip-word">Surface Tension</span>
+      <span class="chip-speaker">👀 Tap to See</span>
+    </button>
+    <button class="tts-chip" onclick="readVocabAloud('Physical Change', 'FIZZ-ih-cull change: A change where no new chemicals are made! The bubbles just move around and rush out.')">
+      <span class="chip-icon">🔄</span>
+      <span class="chip-word">Physical Change</span>
+      <span class="chip-speaker">👀 Tap to See</span>
+    </button>
+    <button class="tts-chip" onclick="readVocabAloud('Pressure', 'PRESH-ure: The gas pushing hard against the inside of the bottle walls looking for an exit!')">
+      <span class="chip-icon">💥</span>
+      <span class="chip-word">Pressure</span>
+      <span class="chip-speaker">👀 Tap to See</span>
+    </button>
+  </div>
+  <div id="ttsReadout" class="tts-readout" aria-live="polite">Tap a word chip and the sounds + meaning show up right here — perfect for reading together out loud, yourselves! 📖</div>
+</div>
+
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-amber-400 border-t-4 border-gray-900 py-3 px-4 text-center text-xs font-bold text-gray-800">
+    <p>Inspired by Scholastic's *The Magic School Bus* • "Take chances, make mistakes, and get messy!" • For Young Explorers (K–2nd Grade)</p>
+  </footer>
+
+  <!-- ================= JAVASCRIPT SIMULATION LOGIC ================= -->
+  <script>
+    /* =====================================================================
+       1. WEB AUDIO API SYNTHESIZER (No external audio file dependencies)
+       ===================================================================== */
+    class ScienceAudioSynth {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 1. Click / Tap Bubble Pop
+      playPop(freq = 600) {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.8, this.ctx.currentTime + 0.08);
+
+        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.08);
+      }
+
+      // 2. Geyser Launch Blast Whoosh & Roar
+      playGeyserBlast(duration = 2.5, isSoap = false) {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1; // White noise
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        // Filter to shape sound (Lowpass for soap rumble, bandpass/highpass for jet hiss)
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = isSoap ? 'lowpass' : 'bandpass';
+        filter.frequency.setValueAtTime(isSoap ? 300 : 1200, this.ctx.currentTime);
+        filter.frequency.linearRampToValueAtTime(isSoap ? 150 : 2800, this.ctx.currentTime + duration * 0.3);
+        filter.frequency.exponentialRampToValueAtTime(400, this.ctx.currentTime + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(isSoap ? 0.28 : 0.4, this.ctx.currentTime + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        noise.start();
+        noise.stop(this.ctx.currentTime + duration);
+      }
+
+      // 3. Celebratory Fanfare (Major Chord Arpeggio)
+      playFanfare() {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+
+          gain.gain.setValueAtTime(0, this.ctx.currentTime + idx * 0.12);
+          gain.gain.linearRampToValueAtTime(0.2, this.ctx.currentTime + idx * 0.12 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.12 + 0.5);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + idx * 0.12);
+          osc.stop(this.ctx.currentTime + idx * 0.12 + 0.5);
+        });
+      }
+    }
+
+    const sound = new ScienceAudioSynth();
+
+    /* Tiny localStorage helper (v2): record, trial log & prefs survive reloads */
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem('msbGeyser_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem('msbGeyser_' + k, JSON.stringify(v)); } catch (e) {} }
+    };
+    sound.enabled = store.get('sound', true);
+
+    /* =====================================================================
+       2. SIMULATOR STATE & VARIABLES
+       ===================================================================== */
+    const state = {
+      sodaType: 'diet',       // 'diet' | 'regular'
+      dishSoap: false,        // boolean
+      nozzleSize: 'med',      // 'wide' (28mm), 'med' (10mm), 'pin' (3mm)
+      mentosCount: 5,         // 1 to 7
+      isErupting: false,
+      eruptProgress: 0,       // 0 to 1
+      maxHeightReached: 0,
+      classRecord: 0,
+      isNightMode: false,
+      bottleLevel: 1.0,       // 1.0 full to 0.1 empty
+      prediction: null,       // 'low' | 'mid' | 'high' — the kid's hypothesis
+      lastPeakFeet: 0         // last eruption's peak, drawn as a flag on the ruler
+    };
+    state.classRecord = store.get('record', 0) || 0;
+    state.trials = store.get('trials', []);
+
+    // Character dialogue & teacher quotes
+    const frizzleQuotes = [
+      '"Take chances, make mistakes, and get messy!"',
+      '"Seatbelts, everyone! Next stop: Carbon Dioxide Nucleation!"',
+      '"Look at those tiny surface craters on the Mentos—bubbles love to grow there!"',
+      '"Notice how Diet soda shoots higher because aspartame lowers surface tension!"',
+      '"With dish soap, trapped gas builds bubbly foam walls instead of an open jet!"',
+      '"A smaller nozzle hole forces the same gas through tighter pressure!"',
+      '"Hit it, Liz! Science is an adventure!"'
+    ];
+
+    const studentReactions = [
+      { name: "ARNOLD", emoji: "😱", quote: '"I knew I should have stayed home today... my shoes got soda on them!"' },
+      { name: "CARLOS", emoji: "😂", quote: '"That was soda-pressurizing! Get it? SODA-pressurizing!"' },
+      { name: "WANDA", emoji: "🚀", quote: '"What are we waiting for?! Let\'s launch it even higher to Mars!"' },
+      { name: "DOROTHY ANN", emoji: "📖", quote: '"According to my scientific field research, surface tension was completely dissolved!"' },
+      { name: "RALPHIE", emoji: "🤩", quote: '"Whoa! The foam looks like an erupting extraterrestrial sundae!"' }
+    ];
+
+    /* =====================================================================
+       3. DOM ELEMENTS
+       ===================================================================== */
+    const sodaDietBtn = document.getElementById('sodaDietBtn');
+    const sodaRegBtn = document.getElementById('sodaRegBtn');
+    const soapOffBtn = document.getElementById('soapOffBtn');
+    const soapOnBtn = document.getElementById('soapOnBtn');
+    const soapBadge = document.getElementById('soapBadge');
+    const nozzleWide = document.getElementById('nozzleWide');
+    const nozzleMed = document.getElementById('nozzleMed');
+    const nozzlePin = document.getElementById('nozzlePin');
+    const nozzleLabel = document.getElementById('nozzleLabel');
+    const mentosRange = document.getElementById('mentosRange');
+    const mentosVal = document.getElementById('mentosVal');
+    const launchBtn = document.getElementById('launchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const frizzleQuote = document.getElementById('frizzleQuote');
+    const currentHeight = document.getElementById('currentHeight');
+    const recordHeight = document.getElementById('recordHeight');
+    const pressureVal = document.getElementById('pressureVal');
+    const gaugeNeedle = document.getElementById('gaugeNeedle');
+    const characterReaction = document.getElementById('characterReaction');
+    const charEmoji = document.getElementById('charEmoji');
+    const charName = document.getElementById('charName');
+    const charQuote = document.getElementById('charQuote');
+    const recordBanner = document.getElementById('recordBanner');
+    const explanationBox = document.getElementById('explanationBox');
+    const scienceExplanation = document.getElementById('scienceExplanation');
+    const apertureStatusText = document.getElementById('apertureStatusText');
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const pageBody = document.getElementById('pageBody');
+    const stageCard = document.getElementById('stageCard');
+
+    /* =====================================================================
+       4. CANVAS & PARTICLE ENGINE SETUP
+       ===================================================================== */
+    // roundRect fallback (v2) for older browsers that lack it
+    if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        r = Math.min(typeof r === 'number' ? r : 6, w / 2, h / 2);
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+    const canvas = document.getElementById('geyserCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+    let foamPuffs = [];
+    let confetti = [];
+    let animFrameId = null;
+
+    let canvasW = 0, canvasH = 0; // cached CSS size (v2): no per-frame layout reads
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvasW = rect.width; canvasH = rect.height;
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+    /* =====================================================================
+       5. PHYSICS & ERUPTION CALCULATIONS
+       ===================================================================== */
+    function calculateMaxHeight() {
+      // Base parameters
+      // Diet cola gives 1.4x factor compared to regular cola
+      const sodaFactor = state.sodaType === 'diet' ? 1.42 : 0.85;
+
+      // Mentos multiplier: 1 candy gives mild fizz; 7 gives maximum surface area
+      const mentosFactor = 0.35 + (state.mentosCount * 0.16);
+
+      // Nozzle / Lid aperture effect:
+      // 'med' (10mm) achieves optimum high velocity and balance of volume (~1.0)
+      // 'pin' (3mm) produces hyper velocity needle jet (~0.88 height, very thin)
+      // 'wide' (28mm) loses pressure focus, lower wide spray (~0.55 height)
+      let nozzleFactor = 1.0;
+      if (state.nozzleSize === 'wide') nozzleFactor = 0.52;
+      if (state.nozzleSize === 'pin') nozzleFactor = 0.88;
+
+      // Dish Soap effect: Converts vertical spray momentum into volume/foamy mountain
+      let soapFactor = state.dishSoap ? 0.48 : 1.0;
+
+      // Calculate nominal peak height in feet (typical range 6ft to 32ft)
+      let height = 22.0 * sodaFactor * mentosFactor * nozzleFactor * soapFactor;
+      
+      // Add slight whimsical random variation (+- 0.5 ft)
+      height += (Math.random() * 1.0 - 0.5);
+      return Math.max(3.0, Math.round(height * 10) / 10);
+    }
+
+    function calculatePressurePSI() {
+      let psi = state.mentosCount * 7.5;
+      if (state.sodaType === 'diet') psi *= 1.25;
+      if (state.nozzleSize === 'pin') psi *= 1.5;
+      if (state.nozzleSize === 'wide') psi *= 0.6;
+      return Math.round(psi);
+    }
+
+    /* =====================================================================
+       6. PARTICLES & DRAWING ENGINE
+       ===================================================================== */
+    class SodaDroplet {
+      constructor(x, y, vx, vy, color, radius) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.color = color;
+        this.radius = radius;
+        this.life = 1.0;
+        this.decay = 0.015 + Math.random() * 0.02;
+        this.gravity = 0.28;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += this.gravity;
+        this.life -= this.decay;
+      }
+
+      draw(c) {
+        c.save();
+        c.globalAlpha = Math.max(0, this.life);
+        c.fillStyle = this.color;
+        c.beginPath();
+        c.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+    }
+
+    class FoamPuff {
+      constructor(x, y, maxRadius) {
+        this.x = x + (Math.random() * 20 - 10);
+        this.y = y;
+        this.radius = 4;
+        this.maxRadius = maxRadius;
+        this.growthRate = 0.8 + Math.random() * 0.6;
+        this.color = '#FFFFFF';
+        this.stroke = '#93C5FD';
+        this.life = 1.0;
+      }
+
+      update() {
+        if (this.radius < this.maxRadius) {
+          this.radius += this.growthRate;
+          this.y -= 0.3; // slowly expand upward
+        }
+      }
+
+      draw(c) {
+        c.save();
+        c.fillStyle = '#FFFFFF';
+        c.strokeStyle = '#93C5FD';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    class ConfettiPiece {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 8;
+        this.vy = -Math.random() * 10 - 4;
+        this.gravity = 0.25;
+        this.size = 5 + Math.random() * 6;
+        this.color = ['#FBBF24', '#EF4444', '#10B981', '#3B82F6', '#EC4899'][Math.floor(Math.random() * 5)];
+        this.rotation = Math.random() * 360;
+        this.rotSpeed = (Math.random() - 0.5) * 10;
+        this.life = 1.0;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += this.gravity;
+        this.rotation += this.rotSpeed;
+        this.life -= 0.012;
+      }
+      draw(c) {
+        c.save();
+        c.globalAlpha = Math.max(0, this.life);
+        c.translate(this.x, this.y);
+        c.rotate(this.rotation * Math.PI / 180);
+        c.fillStyle = this.color;
+        c.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.6);
+        c.restore();
+      }
+    }
+
+    // Render static stage objects: Ruler, Ground, Magic Bus Silhouette, Bottle
+    function renderEnvironment(width, height) {
+      // 0. Celestial (v2): sun + clouds by day, stars + crescent moon in Space Mode
+      ctx.save();
+      if (state.isNightMode) {
+        ctx.fillStyle = '#FDE68A';
+        for (let i = 0; i < 42; i++) {
+          const sx = (i * 197.3) % width, sy = (i * 89.7) % Math.max(60, height - 160);
+          ctx.globalAlpha = 0.35 + ((i * 37) % 60) / 100;
+          ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#FEF3C7';
+        ctx.beginPath(); ctx.arc(width - 52, 44, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#312E81';
+        ctx.beginPath(); ctx.arc(width - 45, 39, 14, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#FDE047';
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(52, 42, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        [[150, 38], [Math.max(120, width - 190), 30]].forEach(([cx2, cy2]) => {
+          ctx.beginPath();
+          ctx.arc(cx2, cy2, 12, 0, Math.PI * 2); ctx.arc(cx2 + 13, cy2 + 2, 10, 0, Math.PI * 2); ctx.arc(cx2 - 13, cy2 + 3, 9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+
+      // 1. Height Measurement Pole on Left
+      const poleX = 40;
+      const groundY = height - 40;
+      const topRulerY = 30;
+
+      ctx.save();
+      // Wooden Pole
+      ctx.fillStyle = '#D97706';
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 3;
+      ctx.fillRect(poleX, topRulerY, 14, groundY - topRulerY);
+      ctx.strokeRect(poleX, topRulerY, 14, groundY - topRulerY);
+
+      // Height Flags (5ft to 30ft)
+      const feetMarkers = [5, 10, 15, 20, 25, 30];
+      const maxFeet = 32;
+      feetMarkers.forEach((ft, i) => {
+        const markerY = groundY - ((ft / maxFeet) * (groundY - topRulerY));
+        // Flag
+        ctx.fillStyle = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'][i % 6];
+        ctx.beginPath();
+        ctx.moveTo(poleX + 14, markerY);
+        ctx.lineTo(poleX + 46, markerY - 8);
+        ctx.lineTo(poleX + 14, markerY - 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Marker line across
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(poleX, markerY);
+        ctx.lineTo(poleX + 14, markerY);
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = state.isNightMode ? '#FDE047' : '#1F2937';
+        ctx.font = 'bold 11px Fredoka, sans-serif';
+        ctx.fillText(ft + 'ft', poleX - 28, markerY + 4);
+      });
+
+      // Gold star flag (v2): marks where the last geyser topped out
+      if (state.lastPeakFeet > 0) {
+        const peakY = groundY - ((state.lastPeakFeet / maxFeet) * (groundY - topRulerY));
+        ctx.fillStyle = '#F59E0B';
+        ctx.strokeStyle = '#1F2937';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(poleX + 14, peakY);
+        ctx.lineTo(poleX + 52, peakY - 7);
+        ctx.lineTo(poleX + 14, peakY - 14);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = state.isNightMode ? '#FDE047' : '#1F2937';
+        ctx.font = 'bold 10px Fredoka, sans-serif';
+        ctx.fillText('★ ' + state.lastPeakFeet.toFixed(0) + 'ft', poleX + 18, peakY - 17);
+      }
+      ctx.restore();
+
+      // 2. Grassy Ground
+      ctx.save();
+      ctx.fillStyle = state.isNightMode ? '#064E3B' : '#22C55E';
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 4;
+      ctx.fillRect(0, groundY, width, 40);
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(width, groundY);
+      ctx.stroke();
+
+      // Tuft grass accents
+      ctx.fillStyle = '#15803D';
+      for (let gx = 15; gx < width; gx += 45) {
+        ctx.beginPath();
+        ctx.arc(gx, groundY + 8, 7, 0, Math.PI, true);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Magic School Bus Cutout Cardboard Stage Decor (On Right)
+      const busX = width - 150;
+      const busY = groundY - 75;
+      ctx.save();
+      ctx.translate(busX, busY);
+      // Yellow Bus Body
+      ctx.fillStyle = '#FBBF24';
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 130, 65, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Windows
+      ctx.fillStyle = '#67E8F9';
+      for (let wx = 12; wx < 110; wx += 28) {
+        ctx.fillRect(wx, 10, 22, 22);
+        ctx.strokeRect(wx, 10, 22, 22);
+      }
+      // Wheels
+      ctx.fillStyle = '#1F2937';
+      ctx.beginPath();
+      ctx.arc(30, 65, 12, 0, Math.PI * 2);
+      ctx.arc(100, 65, 12, 0, Math.PI * 2);
+      ctx.fill();
+      // Bus Logo Stripe
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(0, 36, 130, 10);
+      ctx.strokeRect(0, 36, 130, 10);
+      ctx.fillStyle = '#1F2937';
+      ctx.font = 'bold 9px Bangers, cursive';
+      ctx.fillText('MAGIC SCHOOL BUS', 20, 44);
+      ctx.restore();
+
+      // 4. Soda Bottle on Launchpad (Center)
+      const bottleX = width * 0.44;
+      const bottleY = groundY - 60;
+      const bW = 34;
+      const bH = 60;
+
+      ctx.save();
+      // Bottle Clear Body
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 3;
+
+      // Bottle neck & body shape
+      ctx.beginPath();
+      // Lip
+      ctx.rect(bottleX + 9, bottleY - 14, 16, 6);
+      // Neck
+      ctx.rect(bottleX + 11, bottleY - 8, 12, 10);
+      // Body
+      ctx.roundRect(bottleX, bottleY, bW, bH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Liquid Fill inside bottle (drains as it erupts)
+      const liquidLevel = bottleY + bH * (1 - state.bottleLevel);
+      const liquidH = bH * state.bottleLevel;
+      ctx.fillStyle = state.sodaType === 'diet' ? '#451A03' : '#78350F';
+      ctx.beginPath();
+      ctx.roundRect(bottleX + 2, liquidLevel, bW - 4, liquidH - 2, 4);
+      ctx.fill();
+
+      // Effervescence bubbles inside bottle
+      if (!state.isErupting) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        for (let b = 0; b < 6; b++) {
+          const bx = bottleX + 6 + (b * 4.5);
+          const by = liquidLevel + 10 + ((b * 7) % 25);
+          ctx.beginPath();
+          ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Bottle Label
+      ctx.fillStyle = state.sodaType === 'diet' ? '#10B981' : '#DC2626';
+      ctx.fillRect(bottleX + 2, bottleY + 22, bW - 4, 18);
+      ctx.strokeRect(bottleX + 2, bottleY + 22, bW - 4, 18);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 8px Bangers, cursive';
+      ctx.fillText(state.sodaType === 'diet' ? 'DIET' : 'COLA', bottleX + 7, bottleY + 34);
+
+      // Nozzle Cap on Bottle Opening
+      ctx.fillStyle = state.nozzleSize === 'wide' ? '#F59E0B' : (state.nozzleSize === 'med' ? '#EF4444' : '#3B82F6');
+      ctx.beginPath();
+      if (state.nozzleSize === 'wide') {
+        // Wide aperture
+        ctx.rect(bottleX + 9, bottleY - 17, 16, 4);
+      } else if (state.nozzleSize === 'med') {
+        // Medium aperture cap
+        ctx.rect(bottleX + 11, bottleY - 18, 12, 5);
+      } else {
+        // Pin-hole cone
+        ctx.moveTo(bottleX + 11, bottleY - 14);
+        ctx.lineTo(bottleX + 17, bottleY - 22);
+        ctx.lineTo(bottleX + 23, bottleY - 14);
+        ctx.closePath();
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Launch Pin Release String
+      ctx.strokeStyle = '#DC2626';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bottleX + 8, bottleY - 12);
+      ctx.lineTo(bottleX - 25, bottleY - 6);
+      ctx.stroke();
+      ctx.fillStyle = '#FBBF24';
+      ctx.beginPath();
+      ctx.arc(bottleX - 26, bottleY - 6, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Main animation loop
+    function animate() {
+      const w = canvasW || canvas.getBoundingClientRect().width;
+      const h = canvasH || canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 0. Sky backdrop (v2): day gradient / deep space — also makes snapshots complete
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.isNightMode) { skyGrad.addColorStop(0, '#0F172A'); skyGrad.addColorStop(1, '#312E81'); }
+      else { skyGrad.addColorStop(0, '#7DD3FC'); skyGrad.addColorStop(1, '#E0F2FE'); }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Draw Environment
+      renderEnvironment(w, h);
+
+      const nozzleX = w * 0.44 + 17;
+      const nozzleY = h - 40 - 75; // Cap height
+
+      // 2. Active Eruption Physics
+      if (state.isErupting) {
+        state.eruptProgress += 0.016;
+
+        // Decrease liquid in bottle
+        state.bottleLevel = Math.max(0.12, 1.0 - (state.eruptProgress * 1.4));
+
+        // Calculate dynamic height apex curve
+        // Rise fast in first 25%, sustain, then decay
+        let powerCurve = 0;
+        if (state.eruptProgress < 0.25) {
+          powerCurve = state.eruptProgress / 0.25;
+        } else if (state.eruptProgress < 0.7) {
+          powerCurve = 1.0 - ((state.eruptProgress - 0.25) * 0.2);
+        } else {
+          powerCurve = Math.max(0, 1.0 - ((state.eruptProgress - 0.7) / 0.3));
+        }
+
+        const targetApexFeet = state.maxHeightReached * powerCurve;
+        const groundY = h - 40;
+        const topRulerY = 30;
+        const maxFeet = 32;
+        const currentPixelHeight = (targetApexFeet / maxFeet) * (groundY - topRulerY);
+
+        // Update Live Peak Height UI
+        currentHeight.textContent = targetApexFeet.toFixed(1);
+
+        // Geyser Particle Generation
+        if (powerCurve > 0.05) {
+          // If DISH SOAP is ON: Create dense expanding foam mountain
+          if (state.dishSoap) {
+            for (let f = 0; f < 3; f++) {
+              foamPuffs.push(new FoamPuff(nozzleX, nozzleY - (currentPixelHeight * 0.3), 12 + Math.random() * 16));
+            }
+          }
+
+          // Liquid spray particles
+          const dropletCount = state.nozzleSize === 'pin' ? 6 : (state.nozzleSize === 'wide' ? 18 : 12);
+          const sprayWidth = state.nozzleSize === 'wide' ? 4.5 : (state.nozzleSize === 'med' ? 1.8 : 0.6);
+          const launchVelocity = (currentPixelHeight * 0.09) + 5;
+
+          for (let i = 0; i < dropletCount; i++) {
+            const vx = (Math.random() - 0.5) * sprayWidth;
+            const vy = -(launchVelocity * (0.8 + Math.random() * 0.4));
+            const color = state.sodaType === 'diet' ? '#78350F' : '#92400E';
+            const radius = state.nozzleSize === 'pin' ? 1.5 + Math.random() * 1.5 : 2.5 + Math.random() * 2.5;
+
+            particles.push(new SodaDroplet(nozzleX, nozzleY, vx, vy, color, radius));
+          }
+
+          // CO2 Bubble Steam (White mist puffs)
+          for (let b = 0; b < 4; b++) {
+            const vx = (Math.random() - 0.5) * (sprayWidth * 1.5);
+            const vy = -(launchVelocity * (0.6 + Math.random() * 0.3));
+            particles.push(new SodaDroplet(nozzleX, nozzleY, vx, vy, '#FFFFFF', 3 + Math.random() * 3));
+          }
+        }
+
+        // Perf cap (v2): keep low-end phones smooth during mega eruptions
+        if (particles.length > 900) particles.splice(0, particles.length - 900);
+
+        // End of eruption check
+        if (state.eruptProgress >= 1.0) {
+          state.isErupting = false;
+          stageCard.classList.remove('shake-active');
+          finishEruption();
+        }
+      }
+
+      // 3. Update & Draw Foam Mountain Puffs (If Soap active)
+      for (let i = foamPuffs.length - 1; i >= 0; i--) {
+        foamPuffs[i].update();
+        foamPuffs[i].draw(ctx);
+        if (foamPuffs.length > 250) foamPuffs.shift();
+      }
+
+      // 4. Update & Draw Soda Droplets
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw(ctx);
+        if (particles[i].life <= 0 || particles[i].y > h - 35) {
+          const dead = particles[i];
+          particles.splice(i, 1);
+          // Tiny splash where a droplet lands (v2 visual polish)
+          if (dead.y > h - 40 && particles.length < 880 && Math.random() < 0.25) {
+            const sp = new SodaDroplet(dead.x, h - 38, (Math.random() - 0.5) * 1.6, -1.6 - Math.random(), dead.color, 1.4);
+            sp.life = 0.35; sp.decay = 0.06;
+            particles.push(sp);
+          }
+        }
+      }
+
+      // 5. Update & Draw Confetti (Record Breaker)
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        confetti[i].update();
+        confetti[i].draw(ctx);
+        if (confetti[i].life <= 0) {
+          confetti.splice(i, 1);
+        }
+      }
+
+      animFrameId = requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+       7. ERUPTION TRIGGER & COMPLETION LOGIC
+       ===================================================================== */
+    let countdownActive = false;
+    function triggerLaunch() {
+      if (state.isErupting || countdownActive) return;
+      // 3-2-1 countdown (v2): builds anticipation and gives everyone time to watch
+      countdownActive = true;
+      sound.initContext();
+      const steps = ['3️⃣ Ready…', '2️⃣ Set…', '1️⃣ Science…', '💥 BLAST OFF!'];
+      const originalHTML = launchBtn.innerHTML;
+      launchBtn.disabled = true;
+      launchBtn.classList.add('opacity-80');
+      steps.forEach((label, i) => {
+        setTimeout(() => {
+          launchBtn.innerHTML = '<span>' + label + '</span>';
+          sound.playPop(320 + i * 160);
+          if (i === steps.length - 1) {
+            setTimeout(() => {
+              launchBtn.innerHTML = originalHTML;
+              launchBtn.classList.remove('opacity-80');
+              countdownActive = false;
+              startEruption();
+            }, 380);
+          }
+        }, i * 450);
+      });
+    }
+
+    function startEruption() {
+      if (state.isErupting) return;
+      sound.playPop(450);
+
+      state.isErupting = true;
+      state.eruptProgress = 0;
+      state.bottleLevel = 1.0;
+      particles = [];
+      foamPuffs = [];
+      confetti = [];
+
+      // Calculate Target Physics Peak
+      state.maxHeightReached = calculateMaxHeight();
+      const psi = calculatePressurePSI();
+
+      // Animate Needle & Pressure UI
+      pressureVal.textContent = psi + ' PSI';
+      const angle = Math.min(85, -45 + (psi * 1.6));
+      gaugeNeedle.style.setProperty('--target-deg', angle + 'deg');
+      gaugeNeedle.style.transform = `rotate(${angle}deg)`;
+
+      // Dynamic Frizzle Quote
+      frizzleQuote.textContent = frizzleQuotes[Math.floor(Math.random() * frizzleQuotes.length)];
+
+      // Rumble Screen if it's a huge launch
+      if (state.maxHeightReached > 18) {
+        stageCard.classList.add('shake-active');
+      }
+
+      // Audio effects
+      setTimeout(() => {
+        sound.playGeyserBlast(state.dishSoap ? 3.5 : 2.2, state.dishSoap);
+      }, 100);
+
+      // Disable launch button during flight
+      launchBtn.disabled = true;
+      launchBtn.classList.add('opacity-60', 'cursor-not-allowed');
+    }
+
+    function finishEruption() {
+      launchBtn.disabled = false;
+      launchBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+
+      // Check for New Record
+      if (state.maxHeightReached > state.classRecord) {
+        state.classRecord = state.maxHeightReached;
+        recordHeight.textContent = state.classRecord.toFixed(1);
+        store.set('record', state.classRecord);
+        triggerRecordCelebration();
+      }
+
+      // v2: remember the peak for the ruler flag, log the trial, judge the
+      // prediction, and refill the bottle for the next scientist
+      state.lastPeakFeet = state.maxHeightReached;
+      logTrial();
+      showPredictionVerdict();
+      setTimeout(refillBottle, 1400);
+
+      // Show Student Character Reactions
+      showReaction();
+
+      // Update Explanation Box
+      buildScienceExplanation();
+    }
+
+    function triggerRecordCelebration() {
+      sound.playFanfare();
+      document.getElementById('recordBannerHeight').textContent = state.classRecord.toFixed(1) + ' ft!';
+      recordBanner.classList.remove('scale-0');
+      recordBanner.classList.add('scale-100');
+
+      // Spawn Confetti
+      const rect = canvas.getBoundingClientRect();
+      for (let i = 0; i < 70; i++) {
+        confetti.push(new ConfettiPiece(rect.width * 0.44 + (Math.random() * 40 - 20), rect.height * 0.4));
+      }
+
+      setTimeout(() => {
+        recordBanner.classList.remove('scale-100');
+        recordBanner.classList.add('scale-0');
+      }, 3500);
+    }
+
+    function showReaction() {
+      const react = studentReactions[Math.floor(Math.random() * studentReactions.length)];
+      charEmoji.textContent = react.emoji;
+      charName.textContent = react.name + ':';
+      charQuote.textContent = react.quote;
+      characterReaction.classList.remove('opacity-0');
+      characterReaction.classList.add('opacity-100');
+
+      if (window._reactTimer) clearTimeout(window._reactTimer);
+      window._reactTimer = setTimeout(() => {
+        characterReaction.classList.remove('opacity-100');
+        characterReaction.classList.add('opacity-0');
+      }, 4500);
+    }
+
+    function buildScienceExplanation() {
+      const sodaName = state.sodaType === 'diet' ? 'Diet Cola' : 'Regular Cola';
+      const nozzleName = state.nozzleSize === 'med' ? 'Medium nozzle' : (state.nozzleSize === 'pin' ? 'Pin-Hole nozzle' : 'Wide nozzle');
+      let explanation = `🧾 Your recipe: ${sodaName} • ${state.mentosCount} Mentos • ${nozzleName} • ${state.dishSoap ? 'With soap' : 'No soap'}. `;
+      if (state.dishSoap) {
+        explanation += `🌋 FOAM VOLCANO EFFECT: Adding Dawn dish soap trapped the rushing carbon dioxide (CO₂) gas into billions of stretchy soap bubbles, turning a vertical needle blast into a massive bubbling mountain of slow foam!`;
+      } else if (state.sodaType === 'diet') {
+        explanation += `🚀 DIET SODA POWER: Diet cola has artificial sweetener (aspartame) instead of sugar, which breaks surface tension and lets the escaping gas rocket ${state.maxHeightReached.toFixed(1)} feet into the air!`;
+      } else {
+        explanation += `🍯 REGULAR COLA WEIGHT: Regular cola uses heavy corn syrup that creates thicker liquid, resulting in a fun eruption that is slightly heavier and stickier than diet soda!`;
+      }
+
+      if (state.nozzleSize === 'med') {
+        explanation += ` The 10mm medium nozzle created the ideal sweet spot for jet velocity!`;
+      } else if (state.nozzleSize === 'pin') {
+        explanation += ` The 3mm pin-hole forced gas through high resistance into an ultra-fast mist needle!`;
+      } else {
+        explanation += ` The 28mm wide open mouth released a wide fountain with lower vertical push!`;
+      }
+
+      const grownUps = Math.max(1, Math.round(state.maxHeightReached / 5.5));
+      explanation += ` 📏 That geyser flew about as high as ${grownUps} grown-up${grownUps > 1 ? 's' : ''} standing on each other's shoulders!`;
+      scienceExplanation.textContent = explanation;
+    }
+
+    /* =====================================================================
+       8. UI EVENT HANDLERS & VARIABLE SWITCHES
+       ===================================================================== */
+    // Variable 1: Soda Type
+    sodaDietBtn.addEventListener('click', () => {
+      sound.playPop(520);
+      state.sodaType = 'diet';
+      sodaDietBtn.classList.add('ring-4', 'ring-emerald-500', 'bg-emerald-100');
+      sodaDietBtn.classList.remove('ring-0');
+      sodaRegBtn.classList.remove('ring-4', 'ring-emerald-500', 'bg-emerald-100');
+      sodaRegBtn.classList.add('bg-gray-100');
+      frizzleQuote.textContent = '"Excellent choice! Diet soda has lower surface tension—watch those bubbles fly!"';
+    });
+
+    sodaRegBtn.addEventListener('click', () => {
+      sound.playPop(480);
+      state.sodaType = 'regular';
+      sodaRegBtn.classList.add('ring-4', 'ring-amber-500', 'bg-amber-100');
+      sodaRegBtn.classList.remove('bg-gray-100');
+      sodaDietBtn.classList.remove('ring-4', 'ring-emerald-500', 'bg-emerald-100');
+      frizzleQuote.textContent = '"Regular soda has dense sugar molecules! Let\'s test how heavy it feels!"';
+    });
+
+    // Variable 2: Dish Soap Modifier
+    soapOffBtn.addEventListener('click', () => {
+      sound.playPop(500);
+      state.dishSoap = false;
+      soapBadge.textContent = "NONE";
+      soapBadge.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 border";
+      soapOffBtn.classList.add('ring-2', 'ring-gray-600', 'bg-white');
+      soapOnBtn.classList.remove('ring-4', 'ring-cyan-500', 'bg-cyan-200');
+      frizzleQuote.textContent = '"Clean launch tube! Pure high-speed vertical gas stream ahead!"';
+    });
+
+    soapOnBtn.addEventListener('click', () => {
+      sound.playPop(620);
+      state.dishSoap = true;
+      soapBadge.textContent = "DAWN SOAP ACTIVE";
+      soapBadge.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-400 text-cyan-950 border border-cyan-700 animate-pulse";
+      soapOnBtn.classList.add('ring-4', 'ring-cyan-500', 'bg-cyan-200');
+      soapOffBtn.classList.remove('ring-2', 'ring-gray-600');
+      frizzleQuote.textContent = '"Soap added! Prepare for an expanding mountain of bubbly foam like in Blows Its Top!"';
+    });
+
+    // Variable 3: 3 Nozzle Aperture Sizes
+    function updateNozzleUI(size) {
+      state.nozzleSize = size;
+      nozzleWide.classList.remove('ring-4', 'ring-amber-500', 'bg-amber-200');
+      nozzleMed.classList.remove('ring-4', 'ring-amber-500', 'bg-amber-200');
+      nozzlePin.classList.remove('ring-4', 'ring-amber-500', 'bg-amber-200');
+
+      if (size === 'wide') {
+        nozzleWide.classList.add('ring-4', 'ring-amber-500', 'bg-amber-200');
+        nozzleLabel.textContent = "Wide (Full Mouth 28mm)";
+        apertureStatusText.textContent = "Aperture: 28mm Wide Fountain";
+      } else if (size === 'med') {
+        nozzleMed.classList.add('ring-4', 'ring-amber-500', 'bg-amber-200');
+        nozzleLabel.textContent = "Medium (10mm - Max Reach)";
+        apertureStatusText.textContent = "Aperture: 10mm High Jet";
+      } else {
+        nozzlePin.classList.add('ring-4', 'ring-amber-500', 'bg-amber-200');
+        nozzleLabel.textContent = "Pin-Hole (3mm Needle Jet)";
+        apertureStatusText.textContent = "Aperture: 3mm Hyper Jet";
+      }
+    }
+
+    nozzleWide.addEventListener('click', () => {
+      sound.playPop(420);
+      updateNozzleUI('wide');
+      frizzleQuote.textContent = '"Wide open mouth! The gas escapes easily with lower pressure and wider spray!"';
+    });
+
+    nozzleMed.addEventListener('click', () => {
+      sound.playPop(550);
+      updateNozzleUI('med');
+      frizzleQuote.textContent = '"The 10mm restrictor hole focuses pressure like a water hose for maximum altitude!"';
+    });
+
+    nozzlePin.addEventListener('click', () => {
+      sound.playPop(700);
+      updateNozzleUI('pin');
+      frizzleQuote.textContent = '"A tiny 3mm hole! Squeezing trapped gas through a pin-hole creates extreme velocity!"';
+    });
+
+    // Variable 4: Mentos Slider
+    mentosRange.addEventListener('input', (e) => {
+      state.mentosCount = parseInt(e.target.value, 10);
+      mentosVal.textContent = state.mentosCount;
+      mentosRange.setAttribute('aria-valuetext', state.mentosCount + ' Mentos candies');
+    });
+    mentosRange.addEventListener('change', () => {
+      sound.playPop(350 + state.mentosCount * 50);
+    });
+
+    // Launch & Reset Buttons
+    launchBtn.addEventListener('click', triggerLaunch);
+
+    resetBtn.addEventListener('click', () => {
+      sound.playPop(400);
+      state.isErupting = false;
+      state.bottleLevel = 1.0;
+      particles = [];
+      foamPuffs = [];
+      confetti = [];
+      stageCard.classList.remove('shake-active');
+      launchBtn.disabled = false;
+      launchBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+      predictionVerdict.classList.add('hidden');
+      currentHeight.textContent = "0.0";
+      pressureVal.textContent = "0 PSI";
+      gaugeNeedle.style.transform = "rotate(-45deg)";
+      frizzleQuote.textContent = '"Ready for the next field trip! Choose your new variables and launch again!"';
+    });
+
+    // Vocabulary Flip Cards Tap / Click Reveal
+    document.querySelectorAll('.vocab-card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('flipped');
+        const isFlipped = card.classList.contains('flipped');
+        card.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+        sound.playPop(isFlipped ? 720 : 420);
+      });
+    });
+
+    // Audio Mute Toggle
+    soundToggleBtn.addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      store.set('sound', sound.enabled);
+      if (sound.enabled) {
+        sound.playPop(600);
+        soundIcon.textContent = "🔊";
+        soundLabel.textContent = "Sound: ON";
+        soundToggleBtn.className = "comic-btn bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 text-sm";
+      } else {
+        soundIcon.textContent = "🔇";
+        soundLabel.textContent = "Sound: OFF";
+        soundToggleBtn.className = "comic-btn bg-gray-400 hover:bg-gray-500 text-white px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 text-sm";
+      }
+    });
+
+    // Day / Space Mode Theme Toggle
+    themeToggleBtn.addEventListener('click', () => {
+      state.isNightMode = !state.isNightMode;
+      store.set('night', state.isNightMode);
+      sound.playPop(state.isNightMode ? 320 : 640);
+
+      if (state.isNightMode) {
+        themeIcon.textContent = "🚀";
+        themeLabel.textContent = "Day Mode";
+        pageBody.classList.remove('bg-amber-100');
+        pageBody.classList.add('bg-slate-900', 'text-white');
+        stageCard.classList.remove('bg-sky-200');
+        stageCard.classList.add('bg-indigo-950');
+        frizzleQuote.textContent = '"Next stop: The Stratosphere! Even in deep space, fizzy gas obeys the laws of physics!"';
+      } else {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Space Mode";
+        pageBody.classList.add('bg-amber-100');
+        pageBody.classList.remove('bg-slate-900', 'text-white');
+        stageCard.classList.add('bg-sky-200');
+        stageCard.classList.remove('bg-indigo-950');
+        frizzleQuote.textContent = '"Back on the Walkerville Elementary school field! Ready for another trial!"';
+      }
+    });
+
+    /* =====================================================================
+       8.5 NEW FEATURES (v2): Predictions, Lab Notebook, Read-Aloud, Snapshot
+       ===================================================================== */
+    // --- Feature 1: Prediction (hypothesis) buttons ---
+    const predBtns = { low: document.getElementById('predLow'), mid: document.getElementById('predMid'), high: document.getElementById('predHigh') };
+    const predictionEcho = document.getElementById('predictionEcho');
+    const predictionVerdict = document.getElementById('predictionVerdict');
+    function setPrediction(p) {
+      state.prediction = (state.prediction === p) ? null : p;
+      Object.entries(predBtns).forEach(([k, b]) => {
+        const on = state.prediction === k;
+        b.classList.toggle('ring-4', on);
+        b.classList.toggle('ring-purple-500', on);
+        b.classList.toggle('bg-purple-200', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const labels = { low: '🌱 Small — under 10 ft', mid: '🌳 Tree-High — 10 to 20 ft', high: '🚀 Sky-High — over 20 ft' };
+      predictionEcho.textContent = state.prediction ? `Your prediction: ${labels[state.prediction]}. Let's test it!` : 'Scientists always guess first — pick one!';
+      if (state.prediction) {
+        sound.playPop(660);
+        frizzleQuote.textContent = '"A fine hypothesis! Now let\'s test it with a launch!"';
+      }
+    }
+    Object.entries(predBtns).forEach(([k, b]) => b.addEventListener('click', () => setPrediction(k)));
+
+    function showPredictionVerdict() {
+      if (!state.prediction) { predictionVerdict.classList.add('hidden'); return; }
+      const h = state.maxHeightReached;
+      const actual = h < 10 ? 'low' : (h <= 20 ? 'mid' : 'high');
+      predictionVerdict.classList.remove('hidden');
+      if (actual === state.prediction) {
+        predictionVerdict.textContent = `🎯 PREDICTION CHECK: The geyser hit ${h.toFixed(1)} ft — your hypothesis was RIGHT! Great science!`;
+        sound.playFanfare();
+      } else {
+        predictionVerdict.textContent = `🎯 PREDICTION CHECK: The geyser hit ${h.toFixed(1)} ft — not what you guessed, and that's okay! Real scientists learn from every trial. Try again!`;
+      }
+    }
+
+    // --- Feature 2: Lab Notebook (trial log) ---
+    const trialLogBody = document.getElementById('trialLogBody');
+    const trialCount = document.getElementById('trialCount');
+    function renderTrials() {
+      trialCount.textContent = state.trials.length + (state.trials.length === 1 ? ' trial' : ' trials');
+      if (!state.trials.length) {
+        trialLogBody.innerHTML = '<p class="text-sm font-bold text-gray-400 py-3 px-2">No trials yet — launch your first geyser! 🚀</p>';
+        return;
+      }
+      const best = Math.max.apply(null, state.trials.map(t => t.height));
+      trialLogBody.innerHTML = state.trials.slice().reverse().map(t => `
+        <div class="grid grid-cols-6 gap-1 items-center px-2 py-1.5 text-xs md:text-sm font-bold ${t.height === best ? 'bg-yellow-100 rounded-lg' : ''}">
+          <span>${t.n}</span><span>${t.soda === 'diet' ? 'Diet' : 'Regular'}</span><span>${t.soap ? '🧼 Yes' : '—'}</span><span>${t.nozzle}</span><span>🍬 ${t.mentos}</span>
+          <span class="text-right">${t.height.toFixed(1)} ft ${t.height === best ? '⭐' : ''}</span>
+        </div>`).join('');
+    }
+    function logTrial() {
+      state.trials.push({
+        n: state.trials.length + 1,
+        soda: state.sodaType,
+        soap: state.dishSoap,
+        nozzle: state.nozzleSize === 'med' ? 'Medium' : (state.nozzleSize === 'pin' ? 'Pin' : 'Wide'),
+        mentos: state.mentosCount,
+        height: Math.round(state.maxHeightReached * 10) / 10
+      });
+      if (state.trials.length > 30) state.trials = state.trials.slice(-30);
+      store.set('trials', state.trials);
+      renderTrials();
+    }
+    document.getElementById('clearTrialsBtn').addEventListener('click', () => {
+      sound.playPop(300);
+      state.trials = [];
+      store.set('trials', []);
+      renderTrials();
+    });
+
+    // --- Feature 3: Read-Aloud — REMOVED in v3.1 per Nathan's order (2026-10-29):
+    // no spoken-voice audio anywhere in this app. Sound effects synth stays. ---
+
+    // --- Feature 4: Geyser Snapshot (save the canvas as a PNG) ---
+    document.getElementById('snapshotBtn').addEventListener('click', () => {
+      sound.playPop(880);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'my-geyser-launch.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
+    });
+
+    // Bottle refill (v2): after an eruption the bottle slowly fills back up
+    function refillBottle() {
+      if (state.isErupting) return;
+      const iv = setInterval(() => {
+        state.bottleLevel = Math.min(1.0, state.bottleLevel + 0.05);
+        if (state.bottleLevel >= 1.0 || state.isErupting) clearInterval(iv);
+      }, 45);
+    }
+
+    // Keyboard access for vocab cards + aria-pressed sync for toggle groups (v2)
+    document.querySelectorAll('.vocab-card').forEach(card => {
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', 'false');
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+      });
+    });
+    function syncPressed() {
+      sodaDietBtn.setAttribute('aria-pressed', state.sodaType === 'diet' ? 'true' : 'false');
+      sodaRegBtn.setAttribute('aria-pressed', state.sodaType === 'regular' ? 'true' : 'false');
+      soapOnBtn.setAttribute('aria-pressed', state.dishSoap ? 'true' : 'false');
+      soapOffBtn.setAttribute('aria-pressed', !state.dishSoap ? 'true' : 'false');
+      nozzleWide.setAttribute('aria-pressed', state.nozzleSize === 'wide' ? 'true' : 'false');
+      nozzleMed.setAttribute('aria-pressed', state.nozzleSize === 'med' ? 'true' : 'false');
+      nozzlePin.setAttribute('aria-pressed', state.nozzleSize === 'pin' ? 'true' : 'false');
+    }
+    [sodaDietBtn, sodaRegBtn, soapOnBtn, soapOffBtn, nozzleWide, nozzleMed, nozzlePin].forEach(b => b.addEventListener('click', syncPressed));
+    syncPressed();
+
+    /* =====================================================================
+       8.6 v3 FEATURES 5/6/8: CUTSCENE / FRIZZLE GEM / TTS (Nathan-supplied)
+       ===================================================================== */
+/* =======================================================
+   FEATURE 6: MS. FRIZZLE GEM PERSONA CONVERSATION LOGIC
+   (v3.1 note: ALL spoken-voice audio was removed per Nathan's order
+   2026-10-29 — "I don't ever want to use that voice." The Gem answers
+   in text only, and the vocab deck shows pronunciations on screen.
+   Sound EFFECTS (pops/blasts) are a separate synth and stay.)
+   ======================================================= */
+const frizzlePersonaResponses = {
+  diet: [
+    "Wahoo! Diet soda has artificial sweeteners like aspartame, which lowers surface tension! That lets bubbles break free faster and rocket into the sky!",
+    "Take chances, make mistakes, and get messy! Diet soda doesn't have thick corn syrup holding it back, so it launches twice as high!"
+  ],
+  soap: [
+    "By adding dish soap, we trap the gas bubbles in a sticky soapy film! Instead of a blast, we get an overflowing lava fountain like Mt. St. Helens!",
+    "Soap creates thousands of bubble domes! The carbon dioxide inflates them all at once to make an enormous foam monster!"
+  ],
+  bomb: [
+    "Have no fear, Arnold! It's not a bomb or explosion at all! It's a completely harmless PHYSICAL change—just trapped gas rushing out of liquid!",
+    "No fire, no smoke, just fizzy carbon dioxide looking for a quick way out into the fresh air!"
+  ],
+  nozzle: [
+    "When we narrow the aperture nozzle, the same volume of liquid has to squeeze through a tiny bottleneck! High pressure means super-fast blast-off speed!",
+    "Think of a garden hose when you squeeze your thumb over it—squishing the opening shoots the water all the way across the yard!"
+  ],
+  generic: [
+    "As I always say: Take chances, make mistakes, and get messy! What variable should we test next on our field trip?",
+    "Every tiny bump on a Mentos candy is a nucleation station where thousands of carbon dioxide bubbles gather at once!"
+  ]
+};
+
+function askFrizzle(promptText) {
+  const input = document.getElementById('frizzleInput');
+  input.value = promptText;
+  sendGemQuery();
+}
+
+function sendGemQuery() {
+  const input = document.getElementById('frizzleInput');
+  const chatLog = document.getElementById('frizzleChatLog');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Append user inquiry
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-bubble user-msg';
+  userDiv.innerHTML = `<strong>You:</strong> ${escapeHtml(text)}`;
+  chatLog.appendChild(userDiv);
+  input.value = '';
+
+  // Determine Persona Gem Response
+  const lower = text.toLowerCase();
+  let pool = frizzlePersonaResponses.generic;
+  if (lower.includes('diet') || lower.includes('sugar')) pool = frizzlePersonaResponses.diet;
+  else if (lower.includes('soap') || lower.includes('foam') || lower.includes('dish')) pool = frizzlePersonaResponses.soap;
+  else if (lower.includes('bomb') || lower.includes('explode') || lower.includes('explosion') || lower.includes('danger') || lower.includes('safe') || lower.includes('burn') || lower.includes('hurt')) pool = frizzlePersonaResponses.bomb;
+  else if (lower.includes('nozzle') || lower.includes('hole') || lower.includes('lid') || lower.includes('size')) pool = frizzlePersonaResponses.nozzle;
+
+  const response = pool[Math.floor(Math.random() * pool.length)];
+
+  setTimeout(() => {
+    const frizzleDiv = document.createElement('div');
+    frizzleDiv.className = 'chat-bubble frizzle-msg';
+    frizzleDiv.innerHTML = `<strong>Ms. Frizzle:</strong> "${response}"`;
+    chatLog.appendChild(frizzleDiv);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }, 400);
+
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]);
+}
+
+
+/* =======================================================
+   FEATURE 8: VOCABULARY DECK — ON-SCREEN PRONUNCIATIONS
+   (Was a speech-synthesis read-aloud deck; voice audio removed
+   per Nathan's order 2026-10-29. Tapping a chip now shows the
+   pronunciation + meaning in the readout panel — no audio.)
+   ======================================================= */
+function readVocabAloud(term, definitionText) {
+  // Visual feedback: highlight the active chip
+  const chips = document.querySelectorAll('.tts-chip');
+  chips.forEach(chip => {
+    const active = chip.querySelector('.chip-word').innerText.includes(term);
+    chip.classList.toggle('speaking', active);
+    if (active) setTimeout(() => chip.classList.remove('speaking'), 3500);
+  });
+
+  // Show the pronunciation + meaning on screen (no voice audio)
+  const readout = document.getElementById('ttsReadout');
+  if (readout) readout.innerHTML = '<strong>' + term + '!</strong> ' + escapeHtml(definitionText);
+}
+
+    /* =====================================================================
+       9. INITIALIZATION
+       ===================================================================== */
+    window.onload = function() {
+      resizeCanvas();
+      setTimeout(resizeCanvas, 350); // re-measure once webfonts/layout settle (v2)
+      animate();
+      // Restore saved lab state (v2)
+      recordHeight.textContent = state.classRecord.toFixed(1);
+      renderTrials();
+      if (!sound.enabled) {
+        soundIcon.textContent = '🔇';
+        soundLabel.textContent = 'Sound: OFF';
+      }
+      if (store.get('night', false) && !state.isNightMode) themeToggleBtn.click();
+    };
+  </script>
+
+  <!-- ============ FEATURE 9 (v3.2): EXPERIMENT JOURNAL logic ============ -->
+  <script>
+  (function () {
+    var KEY = 'msbGeyser_journal';
+    function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+    function save(entries) {
+      var trimmed = entries.slice(0, 24);
+      while (trimmed.length) {
+        try { localStorage.setItem(KEY, JSON.stringify(trimmed)); return trimmed; }
+        catch (e) { trimmed = trimmed.slice(0, trimmed.length - 1); }
+      }
+      return trimmed;
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    var canvas = document.getElementById('jrnlCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var color = '#111827', size = 7, erasing = false, drawing = false, last = null;
+
+    function drawGuide() {
+      ctx.save();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+      [120, 220, 320].forEach(function (y) { ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(canvas.width - 16, y); ctx.stroke(); });
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3;
+      ctx.strokeRect(330, 330, 60, 110);                       // bottle body
+      ctx.strokeRect(348, 300, 24, 32);                        // bottle neck
+      ctx.beginPath(); ctx.moveTo(16, 442); ctx.lineTo(canvas.width - 16, 442); ctx.stroke();  // ground
+      ctx.fillStyle = '#9ca3af'; ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('draw your geyser here!', 24, 40);
+      ctx.restore();
+    }
+    drawGuide();
+
+    function pos(ev) {
+      var r = canvas.getBoundingClientRect();
+      return { x: (ev.clientX - r.left) * canvas.width / r.width, y: (ev.clientY - r.top) * canvas.height / r.height };
+    }
+    canvas.addEventListener('pointerdown', function (ev) { drawing = true; last = pos(ev); canvas.setPointerCapture(ev.pointerId); });
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!drawing) return;
+      var p = pos(ev);
+      ctx.save();
+      ctx.strokeStyle = erasing ? '#ffffff' : color;
+      ctx.lineWidth = erasing ? 26 : size;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.restore();
+      last = p;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { canvas.addEventListener(t, function () { drawing = false; }); });
+
+    function ring(group, btn) { group.forEach(function (b) { b.classList.remove('ring-4', 'ring-2', 'ring-gray-700'); }); if (btn) btn.classList.add('ring-4', 'ring-gray-700'); }
+    var colorBtns = Array.prototype.slice.call(document.querySelectorAll('.jrnl-color'));
+    colorBtns.forEach(function (b) { b.addEventListener('click', function () { color = b.getAttribute('data-color'); erasing = false; document.getElementById('jrnlEraser').classList.remove('ring-4', 'ring-gray-700'); ring(colorBtns, b); }); });
+    var sizeBtns = Array.prototype.slice.call(document.querySelectorAll('.jrnl-size'));
+    sizeBtns.forEach(function (b) { b.addEventListener('click', function () { size = parseInt(b.getAttribute('data-size'), 10); erasing = false; document.getElementById('jrnlEraser').classList.remove('ring-4', 'ring-gray-700'); sizeBtns.forEach(function (x) { x.classList.remove('ring-2', 'ring-gray-700'); }); b.classList.add('ring-2', 'ring-gray-700'); }); });
+    document.getElementById('jrnlEraser').addEventListener('click', function () { erasing = true; this.classList.add('ring-4', 'ring-gray-700'); ring(colorBtns, null); });
+    document.getElementById('jrnlClear').addEventListener('click', drawGuide);
+
+    var entries = load();
+    var entriesEl = document.getElementById('jrnlEntries');
+    var countEl = document.getElementById('jrnlCount');
+    function render() {
+      countEl.textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+      if (!entries.length) {
+        entriesEl.innerHTML = '<p class="text-sm font-bold text-gray-400 py-2">No journal pages yet — launch a geyser, draw it, save it! 🚀</p>';
+        return;
+      }
+      entriesEl.innerHTML = entries.map(function (e) {
+        return '<div class="border-2 border-gray-200 rounded-2xl p-2 bg-amber-50">' +
+          '<img src="' + e.img + '" alt="Journal drawing" class="w-full rounded-xl border border-gray-300 bg-white">' +
+          '<p class="text-xs font-extrabold text-gray-800 mt-2">🧑‍🔬 ' + esc(e.name) + ' · 🥤 ' + esc(e.soda) + ' · 🍬 ' + esc(e.mentos) + ' · 📏 ' + esc(e.height) + ' ft</p>' +
+          (e.note ? '<p class="text-xs font-bold text-gray-600 mt-0.5">👀 ' + esc(e.note) + '</p>' : '') +
+          '<div class="flex items-center justify-between mt-1.5"><span class="text-[10px] font-bold text-gray-400">' + esc(e.date) + '</span>' +
+          '<button type="button" class="jrnl-del comic-btn bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-extrabold px-2 py-1 rounded-lg" data-id="' + e.id + '">🗑️ Delete</button></div></div>';
+      }).join('');
+      Array.prototype.forEach.call(entriesEl.querySelectorAll('.jrnl-del'), function (b) {
+        b.addEventListener('click', function () {
+          entries = entries.filter(function (e) { return String(e.id) !== b.getAttribute('data-id'); });
+          entries = save(entries); render();
+        });
+      });
+    }
+    render();
+
+    var hint = document.getElementById('jrnlHint');
+    function showHint(msg) { hint.textContent = msg; hint.classList.remove('hidden'); }
+    document.getElementById('jrnlUseLast').addEventListener('click', function () {
+      var trials = [];
+      try { trials = JSON.parse(localStorage.getItem('msbGeyser_trials')) || []; } catch (e) {}
+      if (!trials.length) { showHint('No launches in the Lab Notebook yet — launch a geyser first! 🚀'); return; }
+      var t = trials[trials.length - 1];
+      document.getElementById('jrnlSoda').value = (t.soda === 'diet') ? 'Diet Cola' : 'Regular Cola';
+      document.getElementById('jrnlMentos').value = String(Math.min(7, Math.max(1, t.mentos || 5)));
+      document.getElementById('jrnlHeight').value = t.height;
+      showHint('↩️ Filled from launch #' + t.n + ' — now draw that eruption! 🎨');
+    });
+
+    document.getElementById('jrnlSave').addEventListener('click', function () {
+      var name = document.getElementById('jrnlName').value.trim() || 'Scientist';
+      var h = parseFloat(document.getElementById('jrnlHeight').value);
+      var entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString(),
+        name: name,
+        soda: document.getElementById('jrnlSoda').value,
+        mentos: document.getElementById('jrnlMentos').value,
+        height: isNaN(h) ? '?' : h.toFixed(1),
+        note: document.getElementById('jrnlNote').value.trim(),
+        img: canvas.toDataURL('image/jpeg', 0.85)
+      };
+      entries.unshift(entry);
+      entries = save(entries);
+      render();
+      document.getElementById('jrnlNote').value = '';
+      drawGuide();
+      showHint('💾 Saved! Journal page #' + entries.length + ' — great observing, ' + name + '!');
+    });
+  })();
+  </script>
+</body>
+</html>

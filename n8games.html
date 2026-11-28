@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="description" content="N8 Games — every game in one place. Big tap-and-play cards made for tablets.">
+<title>🎮 N8 Games — All the Games in One Place</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #0b1026;
+    background-image: radial-gradient(1100px 500px at 15% -5%, #26306e 0%, transparent 60%),
+                      radial-gradient(900px 500px at 95% 0%, #4a1d6e 0%, transparent 55%),
+                      radial-gradient(800px 600px at 50% 110%, #0e4d5c 0%, transparent 60%);
+    background-attachment: fixed;
+    color: #f4f6ff;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+  header { text-align: center; padding: 26px 16px 6px; }
+  .logo { font-size: 52px; line-height: 1; }
+  h1 { font-size: clamp(30px, 6vw, 44px); letter-spacing: .5px; margin-top: 6px; }
+  h1 .grad { background: linear-gradient(90deg,#ffd23f,#ff6b9d,#4cc9f0,#80ed99); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: #c3cbf5; font-size: clamp(15px, 3.4vw, 18px); margin-top: 6px; }
+  .count { display: inline-block; margin-top: 10px; background: #ffd23f; color: #221a00; font-weight: 800; border-radius: 999px; padding: 5px 16px; font-size: 15px; }
+  nav.chips {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; overflow-x: auto;
+    padding: 12px 12px 10px; background: rgba(11,16,38,.92); backdrop-filter: blur(6px);
+    scrollbar-width: none;
+  }
+  nav.chips::-webkit-scrollbar { display: none; }
+  nav.chips a {
+    flex: 0 0 auto; text-decoration: none; color: #fff; font-weight: 700; font-size: 15px;
+    background: #232a52; border: 2px solid #3b468a; border-radius: 999px; padding: 10px 16px; min-height: 48px;
+    display: inline-flex; align-items: center;
+  }
+  nav.chips a:active { background: #33408a; }
+  .searchwrap { padding: 4px 14px 0; max-width: 860px; margin: 0 auto; }
+  #search {
+    width: 100%; font-size: 18px; padding: 14px 18px; border-radius: 14px; border: 2px solid #3b468a;
+    background: #161d42; color: #fff; outline: none; min-height: 56px;
+  }
+  #search::placeholder { color: #8f9ad6; }
+  #search:focus { border-color: #4cc9f0; }
+  section { max-width: 1180px; margin: 0 auto; padding: 22px 14px 0; }
+  h2 { font-size: clamp(22px, 4.6vw, 30px); margin: 10px 2px 4px; }
+  .secsub { color: #aab4ea; font-size: 15px; margin: 0 2px 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    border-radius: 20px; padding: 18px 16px 16px; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, var(--c1), var(--c2));
+    border: 2px solid rgba(255,255,255,.22);
+    box-shadow: 0 8px 22px rgba(0,0,0,.45);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card .art { font-size: 54px; line-height: 1.1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+  .card h3 { font-size: 21px; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+  .card p { font-size: 15px; line-height: 1.45; color: rgba(255,255,255,.94); text-shadow: 0 1px 4px rgba(0,0,0,.4); flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+  .tag.star { background: #ffd23f; color: #221a00; border-color: #ffd23f; }
+  .btns { display: flex; gap: 8px; margin-top: 4px; }
+  a.btn {
+    flex: 1; text-align: center; text-decoration: none; font-weight: 800; font-size: 18px;
+    border-radius: 14px; padding: 14px 8px; min-height: 58px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  a.play { background: #ffffff; color: #141a3d; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  a.play:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  a.apk { flex: 0 0 auto; background: rgba(0,0,0,.45); color: #fff; border: 2px solid rgba(255,255,255,.55); font-size: 15px; padding: 14px 14px; }
+  a.apk:active { background: rgba(0,0,0,.65); }
+  .note { font-size: 12.5px; color: rgba(255,255,255,.85); }
+  .setup {
+    max-width: 860px; margin: 30px auto 0; background: #161d42; border: 2px solid #3b468a; border-radius: 20px; padding: 20px 20px 8px;
+  }
+  .setup h2 { margin-top: 0; }
+  .step { display: flex; gap: 14px; padding: 10px 0 14px; border-bottom: 1px dashed #333e77; }
+  .step:last-child { border-bottom: none; }
+  .num { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: #ffd23f; color: #221a00; font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .step b { display: block; font-size: 17px; margin-bottom: 2px; }
+  .step span { color: #c3cbf5; font-size: 14.5px; line-height: 1.45; }
+  footer { text-align: center; color: #8f9ad6; font-size: 13.5px; padding: 28px 16px 0; line-height: 1.6; }
+  .hidden { display: none !important; }
+  #noresults { text-align: center; color: #aab4ea; font-size: 17px; padding: 26px 10px; }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { padding: 14px 12px 12px; }
+    .card .art { font-size: 42px; }
+    .card h3 { font-size: 17px; }
+    .card p { font-size: 13.5px; }
+    a.btn { font-size: 16px; min-height: 54px; }
+    a.apk { font-size: 13.5px; padding: 12px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎮🕹️👾</div>
+  <h1><span class="grad">N8 GAMES</span></h1>
+  <p class="sub">Every game in one place — just tap ▶ Play!</p>
+  <span class="count">✨ 33 games &amp; apps inside</span>
+</header>
+
+<nav class="chips">
+  <a href="#kids">⭐ For Kids</a>
+  <a href="#arcade">🎮 Arcade</a>
+  <a href="#big">💎 Big Games</a>
+  <a href="#music">🎵 Music &amp; More</a>
+  <a href="#setup">📲 Tablet Setup</a>
+</nav>
+
+<div class="searchwrap">
+  <input id="search" type="search" placeholder="🔎 Find a game…" aria-label="Find a game">
+</div>
+
+<!-- ⭐ KIDS -->
+<section id="kids">
+  <h2>⭐ Great for the Tablet</h2>
+  <p class="secsub">The best picks for young players — friendly, colorful, and easy to tap.</p>
+  <div class="grid">
+
+    <div class="card" style="--c1:#ff8fab;--c2:#c9184a" data-name="paws pizza tunes clubhouse letters music learning">
+      <div class="art">🐾🍕🎵</div>
+      <h3>Paws, Pizza &amp; Tunes Clubhouse</h3>
+      <p>Letters, pizza-making and music play with cute animal friends.</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">Ages 3–7</span><span class="tag">Learning</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/paws-clubhouse/">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#4cc9f0;--c2:#3a0ca3" data-name="kidhub hub games studio art math">
+      <div class="art">🎮🎨</div>
+      <h3>KidHub</h3>
+      <p>The big kids' hub — 23 games, an art studio and learning tools, all in one.</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">Ages 5–12</span><span class="tag">23 games inside</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#ff9e00;--c2:#9d4edd" data-name="neala hoops basketball sports 14">
+      <div class="art">🏀</div>
+      <h3>Ne'ala Hoops #14</h3>
+      <p>Basketball training, drills, quizzes and hoops learning.</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">Ages 8+</span><span class="tag">Sports</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/nball/">▶ Play</a><a class="btn apk" href="https://drive.google.com/file/d/1uVYoOXFfXRPgLLncEMIlNPLGgVn6URpN/view?usp=drivesdk" title="APK download (Google Drive)">📲 APK</a></div>
+    </div>
+
+    <div class="card" style="--c1:#06d6a0;--c2:#118ab2" data-name="puddlewick isle island fish explore cozy">
+      <div class="art">🏝️</div>
+      <h3>Puddlewick Isle</h3>
+      <p>Cozy island life — fish, explore, dress up and befriend the neighbors.</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">All ages</span><span class="tag">Adventure</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/pi/">▶ Play</a><a class="btn apk" href="https://drive.google.com/file/d/1IRAggiMIOvv1Qj3NkucBZgwrt56rxM4N/view?usp=drivesdk" title="APK download (Google Drive)">📲 APK</a></div>
+    </div>
+
+    <div class="card" style="--c1:#b388ff;--c2:#5e35b1" data-name="blob bash royale brawler platform">
+      <div class="art">🟣</div>
+      <h3>Blob Bash Royale</h3>
+      <p>Bouncy blob platform brawler — jump, bonk and battle!</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">Ages 7+</span><span class="tag">Action</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/blob-bash-royale.html">▶ Play</a><a class="btn apk" href="https://drive.google.com/file/d/1NKx9ZMYXqNJFlEt6xq6QQBWMsifX_nAY/view?usp=drivesdk" title="APK download (Google Drive)">📲 APK</a></div>
+    </div>
+
+    <div class="card" style="--c1:#ffd23f;--c2:#f77f00" data-name="msb geyser lab science magic school bus experiment">
+      <div class="art">🚌🧪</div>
+      <h3>MSB Geyser Lab</h3>
+      <p>Hands-on science — erupt a geyser and keep a lab notebook of your experiments.</p>
+      <div class="tags"><span class="tag star">⭐ Great for her tablet</span><span class="tag">Ages 5–8</span><span class="tag">Science</span></div>
+      <div class="btns"><a class="btn play" href="geyser-lab.html">▶ Play</a></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🎮 ARCADE -->
+<section id="arcade">
+  <h2>🎮 The Arcade</h2>
+  <p class="secsub">Every KidHub arcade game, one tap away. They all run right in the browser.</p>
+  <div class="grid">
+
+    <div class="card" style="--c1:#4361ee;--c2:#7209b7" data-name="quest of the week mission">
+      <div class="art">🗺️</div><h3>Quest of the Week</h3>
+      <p>A fresh 3-game mission quest every week — check them all off!</p>
+      <div class="tags"><span class="tag">Missions</span><span class="tag">New weekly</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/quest-of-the-week.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#f72585;--c2:#7209b7" data-name="popstorm glow guardians pop boss">
+      <div class="art">🌟</div><h3>PopStorm: Glow Guardians</h3>
+      <p>Pop the Gloomies, build wild power-ups and beat 3 bosses.</p>
+      <div class="tags"><span class="tag">Ages 6+</span><span class="tag">Arcade</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/popstorm.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#2a9d8f;--c2:#1d3557" data-name="money game night family budget jars">
+      <div class="art">💰</div><h3>Family Money Game Night</h3>
+      <p>Budget play money into Needs, Wants &amp; Savings jars and hit the goal!</p>
+      <div class="tags"><span class="tag">Family</span><span class="tag">Learning</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/money-game-night.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#00f5d4;--c2:#0077b6" data-name="neon pong paddle classic">
+      <div class="art">🏓</div><h3>Neon Pong</h3>
+      <p>Classic paddle battle with glowing neon style.</p>
+      <div class="tags"><span class="tag">2 players</span><span class="tag">Classic</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/neon-pong.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#ef476f;--c2:#6a040f" data-name="combat cars racing arena retro">
+      <div class="art">🏎️</div><h3>Combat Cars</h3>
+      <p>Retro arena racing, 16-bit style.</p>
+      <div class="tags"><span class="tag">Racing</span><span class="tag">Ages 8+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/combat-cars.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#606c38;--c2:#283618" data-name="shadow defense dojo block ninja">
+      <div class="art">🥋</div><h3>Shadow Defense</h3>
+      <p>Block and defend like a dojo master.</p>
+      <div class="tags"><span class="tag">Reflex</span><span class="tag">Ages 7+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/shadow-defense.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#e36414;--c2:#5f0f40" data-name="miyagi throw aim target ninja">
+      <div class="art">🥷</div><h3>Miyagi Throw!</h3>
+      <p>Aim and throw to hit every target.</p>
+      <div class="tags"><span class="tag">Aim</span><span class="tag">Ages 6+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/miyagi-throw.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#ffd60a;--c2:#3c096c" data-name="n8 shift racer jet titan hazard">
+      <div class="art">⚡</div><h3>N8 SHIFT</h3>
+      <p>Shift between Racer, Jet &amp; Titan to beat every hazard!</p>
+      <div class="tags"><span class="tag">Arcade</span><span class="tag">Ages 8+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/n8-shift.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#48cae4;--c2:#03045e" data-name="ninja sandbox run jump transform playground">
+      <div class="art">🌀</div><h3>Ninja Sandbox</h3>
+      <p>Run, jump and transform in a ninja playground.</p>
+      <div class="tags"><span class="tag">Platform</span><span class="tag">Ages 7+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/ninja-sandbox.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#9d4edd;--c2:#10002b" data-name="shipment 8bit pixel arena adventure">
+      <div class="art">👾</div><h3>Shipment 8-Bit</h3>
+      <p>Pixel-art arena adventure.</p>
+      <div class="tags"><span class="tag">Retro</span><span class="tag">Ages 8+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/shipment-8bit.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#fb8500;--c2:#023047" data-name="panther arena gold hunting showdown">
+      <div class="art">🐆</div><h3>Panther Arena</h3>
+      <p>Gold-hunting panther showdown.</p>
+      <div class="tags"><span class="tag">Action</span><span class="tag">Ages 8+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/panther-arena.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#8ecae6;--c2:#023047" data-name="qamelot conquest castle arcade quest">
+      <div class="art">🏰</div><h3>Qamelot Conquest</h3>
+      <p>Castle-storming arcade quest.</p>
+      <div class="tags"><span class="tag">Quest</span><span class="tag">Ages 8+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/qamelot-conquest.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#219ebc;--c2:#023047" data-name="qamelot tower defense waves strategy">
+      <div class="art">🗼</div><h3>Qamelot Tower Defense</h3>
+      <p>Build towers, stop the waves.</p>
+      <div class="tags"><span class="tag">Strategy</span><span class="tag">Ages 9+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/qamelot-tower-defense.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#06d6a0;--c2:#073b4c" data-name="stix stax stonz tic tac toe cyber">
+      <div class="art">❌⭕</div><h3>Stix Stax Stonz</h3>
+      <p>Tic-tac-toe with a cyber twist.</p>
+      <div class="tags"><span class="tag">2 players</span><span class="tag">Puzzle</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/stix-stax-stonz.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#f15bb5;--c2:#3a0ca3" data-name="neuropulse cyberdeck synth sequencer music">
+      <div class="art">🎛️</div><h3>NeuroPulse Cyberdeck</h3>
+      <p>Cyber audio-visual synth with a 16-step sequencer &amp; 3D holo-deck.</p>
+      <div class="tags"><span class="tag">Music</span><span class="tag">Ages 10+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/neuropulse.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#778da9;--c2:#1b263b" data-name="shadow chassis mecha robot goliath">
+      <div class="art">🤖</div><h3>Project: Shadow Chassis</h3>
+      <p>Midnight-mecha action — swap rigs and take down Goliath-01.</p>
+      <div class="tags"><span class="tag">Action</span><span class="tag">Ages 10+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/shadow-chassis.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#80ed99;--c2:#22577a" data-name="bike blitz puddlewick ride trials trick">
+      <div class="art">🚴</div><h3>Bike Blitz</h3>
+      <p>A Puddlewick Isle mini-game — Joy Ride, Time Trials and Trick Park.</p>
+      <div class="tags"><span class="tag">Racing</span><span class="tag">All ages</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/bike-blitz.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#57cc99;--c2:#22577a" data-name="marlowe fishing derby fish tournament puddlewick">
+      <div class="art">🎣</div><h3>Marlowe's Fishing Derby</h3>
+      <p>A Puddlewick Isle mini-game — 24 fish species and a 3-minute tournament.</p>
+      <div class="tags"><span class="tag">Fishing</span><span class="tag">All ages</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/fishing-derby.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#e63946;--c2:#1d3557" data-name="mecha strike transformer battle boss">
+      <div class="art">🦾</div><h3>Mecha Strike</h3>
+      <p>Transform, battle through the levels and take down the bosses.</p>
+      <div class="tags"><span class="tag">Action</span><span class="tag">Ages 9+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/mecha-strike.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#a7c957;--c2:#386641" data-name="n8 strike mecha wave bosses upgrades swarm">
+      <div class="art">💥</div><h3>N8 Strike</h3>
+      <p>Mecha wave battles — blast bosses, grab upgrades, outlast the swarm.</p>
+      <div class="tags"><span class="tag">Action</span><span class="tag">Ages 9+</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/games/n8-strike.html">▶ Play</a></div>
+    </div>
+
+    <div class="card" style="--c1:#ff70a6;--c2:#590d22" data-name="kidhub studio art draw stories math music maker">
+      <div class="art">🎨</div><h3>KidHub Studio</h3>
+      <p>Draw, color, make stories and music, plus math &amp; word games.</p>
+      <div class="tags"><span class="tag">Create</span><span class="tag">Learning</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/kidhub/studio.html">▶ Open</a></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 💎 BIG GAMES -->
+<section id="big">
+  <h2>💎 Big Games</h2>
+  <p class="secsub">The bigger adventures — great for older kids and family game time.</p>
+  <div class="grid">
+
+    <div class="card" style="--c1:#7209b7;--c2:#3a0ca3" data-name="gemstorm neon abyss space shooter gems arcade">
+      <div class="art">💎🚀</div>
+      <h3>GemStorm — Neon Abyss</h3>
+      <p>Fast neon space arcade — blast gems, dodge the swarm and power up.</p>
+      <div class="tags"><span class="tag">Ages 10+</span><span class="tag">Arcade shooter</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/gemstorm/play.html">▶ Play</a><a class="btn apk" href="https://drive.google.com/file/d/18Q6CuSbpns-8Q-MzA6ggv1UFRUyfdsV8/view?usp=drivesdk" title="APK download (Google Drive)">📲 APK</a></div>
+    </div>
+
+    <div class="card" style="--c1:#2a9d8f;--c2:#264653" data-name="1poly monopoly property trading board family multiplayer">
+      <div class="art">🎲🏠</div>
+      <h3>1poly</h3>
+      <p>The family property-trading board game — classic board or fast Cards mode, with multiplayer room codes.</p>
+      <div class="tags"><span class="tag">Family</span><span class="tag">Multiplayer</span><span class="tag">Needs Wi-Fi</span></div>
+      <div class="btns"><a class="btn play" href="https://onepoly.onrender.com/">▶ Play</a><a class="btn apk" href="https://drive.google.com/file/d/1isLK3fvi8CawA4_ijELhaUBos41SysPE/view?usp=drivesdk" title="APK download (Google Drive)">📲 APK</a></div>
+      <p class="note">⏳ First load can take ~30 seconds while the game server wakes up.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🎵 MUSIC & MORE -->
+<section id="music">
+  <h2>🎵 Music &amp; More</h2>
+  <p class="secsub">Make music, draw, and a couple of handy bonus apps.</p>
+  <div class="grid">
+
+    <div class="card" style="--c1:#00f5d4;--c2:#5f0f40" data-name="neon beat synth loop studio music apk">
+      <div class="art">🎧🎹</div>
+      <h3>NEON//BEAT</h3>
+      <p>Synth &amp; loop studio — build your own beats and soundscapes.</p>
+      <div class="tags"><span class="tag">Music</span><span class="tag">Android / Fire — install</span></div>
+      <div class="btns"><a class="btn play" href="https://drive.google.com/file/d/1P4XWe3pNhfThqsUeG5TIXxaCCTvJP1e-/view?usp=drivesdk">📲 Install APK</a></div>
+      <p class="note">App install — opens the APK in Google Drive. See Tablet Setup below first!</p>
+    </div>
+
+    <div class="card" style="--c1:#4cc9f0;--c2:#4361ee" data-name="qmp music player">
+      <div class="art">🎵</div><h3>QMP</h3>
+      <p>A clean, simple music player that runs in the browser.</p>
+      <div class="tags"><span class="tag">Music</span><span class="tag">Player</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/QMP/">▶ Open</a></div>
+    </div>
+
+    <div class="card" style="--c1:#f4a261;--c2:#9d0208" data-name="canvaslab draw paint creative canvas">
+      <div class="art">🖌️</div><h3>CanvasLab</h3>
+      <p>A creative canvas playground for drawing and experimenting.</p>
+      <div class="tags"><span class="tag">Create</span><span class="tag">Art</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/CanvasLab/">▶ Open</a></div>
+    </div>
+
+    <div class="card" style="--c1:#e9c46a;--c2:#264653" data-name="getonup alarm clock wake up bonus app">
+      <div class="art">⏰</div><h3>GetOnUp</h3>
+      <p>Bonus app — a musical alarm clock that gets you up and moving.</p>
+      <div class="tags"><span class="tag">Bonus app</span><span class="tag">Alarm</span></div>
+      <div class="btns"><a class="btn play" href="https://qamotech.github.io/getonup/">▶ Open</a></div>
+    </div>
+
+  </div>
+</section>
+
+<p id="noresults" class="hidden">No games match that search — try another word! 🔎</p>
+
+<!-- 📲 SETUP -->
+<div class="setup" id="setup">
+  <h2>📲 Put Games on the Fire Tablet</h2>
+  <div class="step"><div class="num">1</div><div><b>Open this page in Silk</b><span>Open this link in the Silk browser on the Fire tablet. Tap any ▶ Play button and the game starts right in the browser — nothing to install!</span></div></div>
+  <div class="step"><div class="num">2</div><div><b>Save it to the Home screen</b><span>In Silk, tap the menu (☰ / ⋯) → <i>Add to Home Screen</i>. Now N8 Games is one tap away, just like an app.</span></div></div>
+  <div class="step"><div class="num">3</div><div><b>For 📲 APK games — turn on installs</b><span>On the tablet: <b>Settings → Security &amp; Privacy → Apps from Unknown Sources</b> → allow Silk (or the browser). Then tap a 📲 APK button, download the file, open it from Notifications/Downloads and tap <b>Install</b>.</span></div></div>
+  <div class="step"><div class="num">4</div><div><b>APK buttons open Google Drive</b><span>APK downloads live in Google Drive, so the tablet needs to be signed in to Drive (or download the APK on a phone/computer first and transfer it over). Web ▶ Play games need no sign-in at all.</span></div></div>
+</div>
+
+<footer>
+  🎮 N8 Games — one page, every game.<br>
+  Web games play instantly in the browser · APK games install on Android &amp; Fire tablets.<br>
+  Made for family game time 💛
+</footer>
+
+<script>
+  (function () {
+    var input = document.getElementById('search');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section'));
+    var noresults = document.getElementById('noresults');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      var anyVisible = false;
+      cards.forEach(function (c) {
+        var hit = !q || (c.getAttribute('data-name') + ' ' + c.querySelector('h3').textContent).toLowerCase().indexOf(q) !== -1;
+        c.classList.toggle('hidden', !hit);
+        if (hit) anyVisible = true;
+      });
+      sections.forEach(function (s) {
+        var visible = s.querySelectorAll('.card:not(.hidden)').length > 0;
+        s.classList.toggle('hidden', !visible);
+      });
+      noresults.classList.toggle('hidden', anyVisible);
+    });
+  })();
+</script>
+</body>
+</html>
