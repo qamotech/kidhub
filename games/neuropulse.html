@@ -3203,7 +3203,7 @@
       });
 
       setInterval(() => {
-        if (audio.ctx) {
+        if (audio.ctx && !document.hidden) {
           const t = audio.ctx.currentTime;
           const mins = Math.floor(t / 60);
           const secs = (t % 60).toFixed(1);

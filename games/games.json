@@ -43,16 +43,10 @@
   "blurb": "Retro arena racing, 16-bit style."
  },
  {
-  "slug": "shadow-defense",
-  "emoji": "🥋",
-  "title": "Shadow Defense",
-  "blurb": "Block and defend like a dojo master."
- },
- {
   "slug": "miyagi-throw",
   "emoji": "🥷",
-  "title": "Miyagi Throw!",
-  "blurb": "Aim and throw to hit every target."
+  "title": "Miyagi-Do: Shadow Defense",
+  "blurb": "Defend the dojo! Sword strikes, chi blasts and throwing stars against waves of shadow ninjas."
  },
  {
   "slug": "n8-shift",
@@ -88,7 +82,7 @@
   "slug": "qamelot-conquest",
   "emoji": "🏰",
   "title": "Qamelot Conquest",
-  "blurb": "Castle-storming arcade quest."
+  "blurb": "Dodge and blast through enemy lanes, grab power-ups, and climb the stages."
  },
  {
   "slug": "qamelot-tower-defense",
@@ -129,17 +123,10 @@
   "blurb": "A Puddlewick Isle mini-game: 24 fish species, 4 fishing spots, and a 3-minute tournament."
  },
  {
-  "slug": "mecha-strike",
-  "added": "2026-11-02",
-  "emoji": "🤖",
-  "title": "Mecha Strike",
-  "blurb": "Transformer Protocol v5: transform, battle through the levels, and take down the bosses."
- },
- {
   "slug": "n8-strike",
   "added": "2026-11-02",
   "emoji": "⚡",
   "title": "N8 Strike",
-  "blurb": "Mecha wave battles: blast bosses, grab upgrades, and outlast the swarm."
+  "blurb": "Wave battles, boss fights and a black-market upgrade shop."
  }
 ]

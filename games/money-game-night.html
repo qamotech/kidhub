@@ -125,7 +125,7 @@ var CARDS = [
   { kind: "need", amt: 15, title: "💡 Light Bill", text: "The electricity bill is $15 for Needs.", lesson: "Bills arrive every month, so smart savers plan for them." },
   { kind: "need", amt: 10, title: "🧸 Broken Toy Repair", text: "Uh oh! A favorite toy broke. Repair costs $10 (a need).", lesson: "Surprise expenses happen — that's why we keep money ready." },
   { kind: "need", amt: 10, title: "🚌 Bus Pass", text: "Your bus pass costs $10. Add it to Needs.", lesson: "Getting to school and work is a need, not a want." },
-  { kind: "want", amt: 15, title: "🎮 New Game Skin", text: "A cool game skin costs $15. If you want it, pay from your Wants jar when you end the week — or skip it!", lesson: "Wants are fun, but they wait until needs and savings are covered." },
+  { kind: "want", amt: 15, title: "🎮 New Game Skin", text: "A cool game skin costs $15. If you want it, pay from your Wants jar when you end the week — it buys automatically if the jar covers it, so move money out first if you want to skip it!", lesson: "Wants are fun, but they wait until needs and savings are covered." },
   { kind: "want", amt: 10, title: "🍦 Ice Cream Trip", text: "Ice cream with friends costs $10 from Wants — or skip it and save more!", lesson: "Skipping a small want now grows your savings faster." },
   { kind: "want", amt: 20, title: "🪀 Toy Sale", text: "A toy you love is on sale for $20 from Wants. Your choice!", lesson: "A sale is only a good deal if you can afford it after needs and savings." },
   { kind: "income", amt: 10, title: "🌻 Helped a Neighbor", text: "You helped a neighbor with yard work and earned $10! It lands in your wallet.", lesson: "Earning extra money helps every jar grow." },
@@ -139,6 +139,8 @@ try { var s = JSON.parse(localStorage.getItem("kh_money_stats") || "null"); if (
 function saveStats() { try { localStorage.setItem("kh_money_stats", JSON.stringify(stats)); } catch (e) {} }
 
 var game = null;
+function saveGame() { try { if (game && !game.over) localStorage.setItem("kh_money_game", JSON.stringify(game)); else if (game && game.over) localStorage.removeItem("kh_money_game"); } catch (e) {} }
+function loadGame() { try { var sg = JSON.parse(localStorage.getItem("kh_money_game") || "null"); if (sg && typeof sg.round === "number" && sg.jars && !sg.over) return sg; } catch (e) {} return null; }
 function newGame() {
   game = { wallet: INCOME, jars: { needs: 0, wants: 0, savings: 0 }, needsDue: 0, wantDue: 0,
            round: 1, drawn: false, over: false, strikes: 0, seed: Math.floor(Math.random() * 100000) };
@@ -242,6 +244,7 @@ document.getElementById("end-btn").addEventListener("click", endWeek);
 document.getElementById("new-month-btn").addEventListener("click", newGame);
 
 function render() {
+  saveGame();
   document.getElementById("wallet").textContent = game.wallet;
   document.getElementById("jar-needs").textContent = game.jars.needs;
   document.getElementById("jar-wants").textContent = game.jars.wants;
@@ -255,7 +258,7 @@ function render() {
   document.getElementById("end-btn").disabled = game.over;
   document.getElementById("stats-line").textContent = "🏆 Wins: " + stats.wins + " · 🔥 Streak: " + stats.streak + " · ⭐ Best streak: " + stats.best;
 }
-newGame();
+var khRestoredMonth = loadGame(); if (khRestoredMonth) { game = khRestoredMonth; render(); } else newGame();
 </script>
 <!-- PRACTICE KIT -->
 <script src="../activity-kit.js" data-activity="money-game-night" data-title="Family Money Game Night" data-goals="[&quot;Learn how money is earned and spent in the game.&quot;, &quot;Set a savings goal before you start playing.&quot;, &quot;Compare two choices: one that spends now and one that saves for later.&quot;]" defer></script>

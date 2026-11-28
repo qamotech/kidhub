@@ -1286,6 +1286,7 @@
 
       nextTrack() {
         this.currentTrackIdx = (this.currentTrackIdx + 1) % this.trackList.length;
+        if (window.khDjTrack) window.khDjTrack(this.currentTrackIdx, this.trackList.length);
         if (this.isPlayingMusic) {
           this.stopArcadeMusic();
           this.startArcadeMusic();
@@ -1621,9 +1622,7 @@
           
           if (track.snareSteps.includes(step)) {
             // Snare (Noise burst)
-            const sBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.08), this.ctx.sampleRate);
-            const d = sBuf.getChannelData(0);
-            for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.8;
+            const sBuf = this._khSBuf || (this._khSBuf = (() => { const b = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.08), this.ctx.sampleRate); const dd = b.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * 0.8; return b; })());
             const sNoise = this.ctx.createBufferSource();
             sNoise.buffer = sBuf;
             const sGain = this.ctx.createGain();
@@ -1636,9 +1635,7 @@
 
           if (track.hihatSteps.includes(step)) {
             // Hi-Hat Tick
-            const hBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.03), this.ctx.sampleRate);
-            const hd = hBuf.getChannelData(0);
-            for (let i = 0; i < hd.length; i++) hd[i] = (Math.random() * 2 - 1) * 0.4;
+            const hBuf = this._khHBuf || (this._khHBuf = (() => { const b = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.03), this.ctx.sampleRate); const dd = b.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * 0.4; return b; })());
             const hNoise = this.ctx.createBufferSource();
             hNoise.buffer = hBuf;
             const hGain = this.ctx.createGain();
@@ -1864,8 +1861,8 @@
        ARCADE ACHIEVEMENTS & TROPHY SYSTEM
        ========================================================================== */
     const ACHIEVEMENTS = [
-      { id: 'speed_demon', title: 'Speed Demon', icon: '🏎️', desc: 'Exceed 140 MPH in any race session' },
-      { id: 'drift_maestro', title: 'Drift Maestro', icon: '⚡', desc: 'Charge your nitro drift gauge to 100%' },
+      { id: 'speed_demon', title: 'Speed Demon', icon: '🏎️', desc: 'Reach 140 MPH in any race session' },
+      { id: 'drift_maestro', title: 'Drift Maestro', icon: '⚡', desc: 'Fill your nitro drift gauge' },
       { id: 'demolition_king', title: 'Demolition King', icon: '💥', desc: 'Destroy an opponent in Battle Arena' },
       { id: 'hot_lap_hero', title: 'Hot Lap Hero', icon: '⏱️', desc: 'Beat the circuit record in Time Trial' },
       { id: 'master_architect', title: 'Master Architect', icon: '🛠️', desc: 'Test-drive a custom circuit in Track Builder' },
@@ -3420,6 +3417,7 @@
               }
               if (lapTime < bestLapTime && this.lap > 1) {
                 bestLapTime = lapTime;
+                if (gameMode === 'TIMETRIAL') unlockAchievement('hot_lap_hero');
                 if (currentLapTrail.length > 0) {
                   ghostTrail = [...currentLapTrail];
                   try {
@@ -4341,6 +4339,7 @@
     }
 
     function triggerGameOver() {
+      if (gameMode === 'SPLITSCREEN') unlockAchievement('duel_champion');
       gameState = 'GAMEOVER';
       raceEndTime = Date.now();
       audio.stopArcadeMusic();
@@ -4804,6 +4803,7 @@
             if (car.armor <= 0 && !car.isRespawning) {
               car.isRespawning = true;
               car.lives--;
+              if (!car.isPlayer) unlockAchievement('demolition_king');
               addTrauma(0.7);
               audio.playSFX('hit');
               emitParticles(car.x, car.y, 45, 'spark', '#ff2a4b');
@@ -5969,6 +5969,17 @@
 b.onclick=()=>{const d=document.documentElement;if(fs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen);if(r){const pending=r.call(d);pending&&pending.catch&&pending.catch(()=>{})}}};
 const sync=()=>{b.textContent=fs()?'🗗 Exit fullscreen':'⛶ Fullscreen'};document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
 let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(()=>k.classList.add('kh-dim'),3000)};addEventListener('pointermove',wake,{passive:true});wake()})();</script>
+<script>
+// KidHub overhaul: Chiptune DJ trophy — remember which jukebox tracks have played.
+window.khDjTrack = function (idx, total) {
+  try {
+    const seen = new Set(JSON.parse(localStorage.getItem('ccars_dj_tracks') || '[]'));
+    seen.add(idx);
+    localStorage.setItem('ccars_dj_tracks', JSON.stringify([...seen]));
+    if (seen.size >= total && typeof unlockAchievement === 'function') unlockAchievement('chiptune_dj');
+  } catch (e) {}
+};
+</script>
 <!-- PRACTICE KIT -->
 <script src="../activity-kit.js" data-activity="combat-cars" data-title="Combat Cars" data-goals="[&quot;Learn steering and turning before chasing opponents.&quot;, &quot;Plan a route that avoids a crowded area.&quot;, &quot;Compare an aggressive and a defensive driving strategy.&quot;]" defer></script>
 <!-- /PRACTICE KIT -->

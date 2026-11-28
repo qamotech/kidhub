@@ -13,6 +13,7 @@
 .ar-tile .go{margin-top:auto;font-weight:900}
 .ar-tile .rec{position:absolute;top:10px;right:12px;font-size:12px;background:rgba(0,0,0,.3);padding:2px 8px;border-radius:999px}
 @media (prefers-reduced-motion:reduce){.ar-tile,.ar-tile .e{transition:none}.ar-tile:hover{transform:none}}
+#arGrid>a{content-visibility:auto;contain-intrinsic-size:auto 150px}
 </style>
 <script id="arcade-js">
 (()=>{"use strict";
@@ -28,7 +29,7 @@ main.appendChild(sec);
 const go=slug=>{recent=[slug,...recent.filter(s=>s!==slug)].slice(0,5);try{localStorage.setItem("kidHubArcade",JSON.stringify(recent))}catch(e){}};
 const render=()=>{const q=document.getElementById("arSearch").value.trim().toLowerCase();const list=GAMES.filter(g=>!q||(g.title+" "+g.blurb).toLowerCase().includes(q)).sort((a,b)=>{const ra=recent.indexOf(a.slug),rb=recent.indexOf(b.slug);return(ra<0?99:ra)-(rb<0?99:rb)});
  document.getElementById("arGrid").innerHTML=list.map((g,i)=>{const[a,b]=HUES[GAMES.indexOf(g)%HUES.length];const nw=g.added&&String(g.added).slice(0,7)===NOWM;return`<a class="ar-tile" href="games/${esc(g.slug)}.html" target="_top" data-slug="${esc(g.slug)}" style="--a:${a};--b:${b}">${recent.includes(g.slug)?'<span class="rec">🕘 Recent</span>':""}${nw?'<span class="rec" style="right:auto;left:12px;background:#ff6580">✨ NEW</span>':""}<span class="e" aria-hidden="true">${esc(g.emoji)}</span><b>${esc(g.title)}</b><small>${esc(g.blurb)}</small><span class="go">▶️ Play</span></a>`}).join("")||'<p>😅 No games match — try another word.</p>';
- document.querySelectorAll("#arGrid [data-slug]").forEach(a=>a.addEventListener("click",()=>go(a.dataset.slug)))};
+ document.querySelectorAll("#arGrid [data-slug]").forEach(a=>{a.addEventListener("click",()=>go(a.dataset.slug));const pf=()=>{if(!pf.seen.has(a.dataset.slug)){pf.seen.add(a.dataset.slug);const l=document.createElement("link");l.rel="prefetch";l.href=new URL(`games/${a.dataset.slug}.html`,document.baseURI).href;document.head.appendChild(l)}};pf.seen=pf.seen||new Set();a.addEventListener("pointerenter",pf,{once:true});a.addEventListener("focus",pf,{once:true})})};
 document.getElementById("arSearch").addEventListener("input",render);
 document.getElementById("arRandom").onclick=()=>{const g=GAMES[Math.floor(Math.random()*GAMES.length)];go(g.slug);try{window.kidhubRecord&&window.kidhubRecord("game-"+g.slug)}catch(e){}(window.top||window).location.href=new URL(`games/${g.slug}.html`,document.baseURI).href};
 render();

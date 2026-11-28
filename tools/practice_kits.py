@@ -9,7 +9,7 @@ GOALS={
 'shadow-defense':['Identify the defense controls before starting.','Practice waiting for an attack before responding.','Describe one timing improvement after two rounds.'],
 'miyagi-throw':['Practice aiming at a nearby target.','Adjust your aim for a farther target.','Record which cue helped you aim more accurately.'],
 'n8-shift':['Learn which form beats each hazard: walls, pits, lasers and drones.','Practice shifting just before a hazard to land a PERFECT.','Compare two runs and note which hazard you want to improve on.'],
-'ninja-sandbox':['Explore the movement controls in a safe area.','Chain a run and a jump toward a chosen landmark.','Invent a short route and try it twice.'],
+'ninja-sandbox':['Explore the movement controls in a safe area.','Chain a run and a dash toward a chosen landmark.','Invent a short route and try it twice.'],
 'shipment-8bit':['Learn the arena layout before rushing.','Practice movement around an obstacle.','Record a route or position that helped you survive.'],
 'blob-bash-royale':['Practice recovery after leaving a platform.','Use a defensive option before attacking.','Compare two fighters or stages and note a difference.'],
 'panther-arena':['Inspect the board before choosing a move.','Predict an opponent response before your turn.','Explain one choice that protected your position.'],

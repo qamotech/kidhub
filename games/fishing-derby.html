@@ -991,6 +991,7 @@ let lastT=performance.now();
 function frame(now){
   let dt=(now-lastT)/1000;lastT=now;
   dt=clamp(dt,0,0.05);
+  if(window.KH_PAUSED){requestAnimationFrame(frame);return;}
   G.t+=dt;
   g.clearRect(0,0,W,H);
   switch(G.screen){
@@ -1013,6 +1014,34 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 // boot
 requestAnimationFrame(frame);
+</script>
+<script>
+// KidHub overhaul: pause + mute controls (the audio engine already had a muted flag — nothing set it).
+(function () {
+  var MKEY = 'puddlewick_derby_muted';
+  window.KH_PAUSED = false;
+  try { if (localStorage.getItem(MKEY) === '1' && typeof AU !== 'undefined') AU.muted = true; } catch (e) {}
+  var hub = document.createElement('a');
+  hub.href = '../studio.html#arcade'; hub.target = '_top'; hub.textContent = '⬅️ KidHub'; hub.setAttribute('aria-label', 'Back to KidHub');
+  hub.style.cssText = 'position:fixed;top:10px;left:10px;z-index:9999;padding:10px 14px;border-radius:12px;border:2px solid #ffd84d;background:rgba(10,16,32,.88);color:#fff;font:700 14px system-ui;text-decoration:none';
+  document.body.appendChild(hub);
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;display:flex;gap:8px';
+  var pb = document.createElement('button'); pb.type = 'button'; pb.textContent = '⏸ Pause'; pb.setAttribute('aria-label', 'Pause or resume');
+  var mb = document.createElement('button'); mb.type = 'button'; mb.textContent = '🔊 Sound'; mb.setAttribute('aria-label', 'Toggle sound');
+  var css = 'padding:10px 14px;border-radius:12px;border:2px solid #ffd84d;background:rgba(10,16,32,.88);color:#fff;font:700 14px system-ui;cursor:pointer';
+  pb.style.cssText = css; mb.style.cssText = css;
+  var ov = document.createElement('div');
+  ov.textContent = '⏸ PAUSED';
+  ov.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;background:rgba(2,6,18,.6);color:#fff;font:800 30px system-ui;z-index:9998;pointer-events:none';
+  document.body.appendChild(ov);
+  function syncMute() { try { mb.textContent = (typeof AU !== 'undefined' && AU.muted) ? '🔇 Muted' : '🔊 Sound'; } catch (e) {} }
+  pb.addEventListener('click', function () { window.KH_PAUSED = !window.KH_PAUSED; ov.style.display = window.KH_PAUSED ? 'grid' : 'none'; pb.textContent = window.KH_PAUSED ? '▶️ Resume' : '⏸ Pause'; });
+  window.addEventListener('keydown', function (e) { if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') pb.click(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && !window.KH_PAUSED) pb.click(); });
+  mb.addEventListener('click', function () { try { AU.muted = !AU.muted; if (AU.master) AU.master.gain.value = AU.muted ? 0 : 0.5; localStorage.setItem(MKEY, AU.muted ? '1' : '0'); } catch (e) {} syncMute(); });
+  bar.appendChild(pb); bar.appendChild(mb); document.body.appendChild(bar); syncMute();
+})();
 </script>
 <!-- PRACTICE KIT -->
 <script src="../activity-kit.js" data-activity="fishing-derby" data-title="Marlowe&#x27;s Fishing Derby" data-goals="[&quot;Learn how casting and reeling work at your first spot.&quot;, &quot;Catch fish at two different spots and compare what bites.&quot;, &quot;In the tournament, plan which spot to fish before the clock runs out.&quot;]" defer></script>

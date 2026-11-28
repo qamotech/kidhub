@@ -6,12 +6,12 @@
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>Stix Stax Stonz: Cyber Camelot</title>
 <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap');
+        
 
         :root {
             --neon-cyan: #00d2ff;
-            --royal-gold: #00ff66;
-            --neon-purple: #00ff66;
+            --royal-gold: #ffcc33;
+            --neon-purple: #bd00ff;
             --danger-red: #ff2a5f;
             --panel-dark: rgba(13, 20, 35, 0.85);
         }
@@ -417,7 +417,7 @@
 #kh-kit a,#kh-kit button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(20,16,50,.72);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);font:inherit;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #kh-kit a:focus-visible,#kh-kit button:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 #kh-kit.kh-dim{opacity:.35}#kh-kit:hover{opacity:1}</style>
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" media="print" onload="this.media='all'"></head>
 <body>
 <div id="ele-blast-shield"></div>
 <div id="header">
@@ -467,6 +467,10 @@
     
     let p1Wins = 0;
     let p2Wins = 0;
+    try { const khW = JSON.parse(localStorage.getItem('stix-stax-stonz-wins') || 'null'); if (khW) { p1Wins = khW.p1|0; p2Wins = khW.p2|0; } } catch (e) {}
+    function khSaveWins() { try { localStorage.setItem('stix-stax-stonz-wins', JSON.stringify({ p1: p1Wins, p2: p2Wins })); } catch (e) {} }
+    function khShowWins() { try { document.getElementById('score-p1').textContent = p1Wins; document.getElementById('score-p2').textContent = p2Wins; } catch (e) {} }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khShowWins); else khShowWins();
     let comboCount = 0; // FEATURE 10: Combo Multiplier Tracking
 
     // FEATURE 1 & 3: Overdrive Config Flags
@@ -477,11 +481,13 @@
 
     // FEATURE 1: Audio Synthesizer Engine
     const SynthAudio = {
+        muted: false,
         ctx: null,
         init() {
             if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         },
         playTone(freq, type, duration) {
+            if (this.muted) return;
             this.init();
             try {
                 let osc = this.ctx.createOscillator();
@@ -509,6 +515,7 @@
             setTimeout(() => this.playTone(1046.50, 'triangle', 0.4), 360);
         }
     };
+    (function () { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🔊 Sound'; b.setAttribute('aria-label', 'Toggle sound'); b.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;padding:10px 14px;border-radius:12px;border:2px solid #bd00ff;background:#120e26;color:#fff;font:700 14px system-ui;cursor:pointer'; b.addEventListener('click', () => { SynthAudio.muted = !SynthAudio.muted; b.textContent = SynthAudio.muted ? '🔇 Muted' : '🔊 Sound'; }); document.body.appendChild(b); })();
 
     function generateRoundSeed() {
         matchSeed = "SEED-" + Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -938,10 +945,10 @@
 
         if (winnerIndex === 1) {
             p1Wins++;
-            document.getElementById('score-p1').innerHTML = p1Wins;
+            document.getElementById('score-p1').innerHTML = p1Wins; khSaveWins();
         } else if (winnerIndex === 2) {
             p2Wins++;
-            document.getElementById('score-p2').innerHTML = p2Wins;
+            document.getElementById('score-p2').innerHTML = p2Wins; khSaveWins();
         }
 
         // Flash win configuration loops overlay graphics map layers
@@ -974,22 +981,9 @@
         logTactical(`CONCLUDED // WAR FOR ALBION SETTLED TERMINALLY. REBOOT MATRIX.`);
     }
 
-    async function flashHardwareTorch(durationMs) {
-        try {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            const track = stream.getVideoTracks()[0];
-            const capabilities = track.getCapabilities();
-            if (capabilities.torch) {
-                await track.applyConstraints({ advanced: [{ torch: true }] });
-                setTimeout(async () => {
-                    await track.applyConstraints({ advanced: [{ torch: false }] });
-                    track.stop();
-                }, durationMs);
-            } else {
-                track.stop();
-            }
-        } catch (e) {}
+    function flashHardwareTorch(durationMs) {
+        // Screen flash only — no camera, no permissions.
+        try { document.body.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 260 }); } catch (e) {}
     }
 
     // Fire Init Core Arrays Operations Sequence Maps

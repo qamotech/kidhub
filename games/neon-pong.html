@@ -59,7 +59,7 @@
 <div class="grid" id="mode-grid">
 <div class="card" onclick="mode='solo'; startGame()">SOLO</div>
 <div class="card" onclick="mode='cpu'; showDifficulty()">VS CPU</div>
-<div class="card" onclick="mode='two'; startGame()">2 PLAYER</div>
+<div class="card" onclick="mode='two'; startGame()">2 PLAYER<div style="font-size:12px;opacity:.85">P1: mouse / touch · P2: W / S keys</div></div>
 </div>
 <div class="grid" id="diff-grid" style="display:none">
 <div class="card" onclick="startCPU('easy')">😌 EASY</div>
@@ -73,7 +73,7 @@
 </div>
 <div id="ui-layer">
 <button onclick="resetGame()">RESTART</button>
-<button onclick="location.reload()">EXIT</button>
+<button onclick="location.reload()">MENU</button>
 </div>
 <canvas id="c"></canvas>
 </div>
@@ -86,6 +86,7 @@
         // N8 cycle-3: AI difficulty levels, hit particles, paddle flash, best-rally persistence, pause
         let aiLevel = 'medium', paused = false, rally = 0, bestRally = 0;
         let particles = [], flashP1 = 0, flashP2 = 0;
+        const khGlowSprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = c.getContext('2d'); const gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#0df'); gr.addColorStop(1, 'transparent'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return c; })();
         try { bestRally = parseInt(localStorage.getItem('neonPongBestRally') || '0', 10) || 0; } catch(e) {}
 
         function resize() { w = canvas.width = container.clientWidth - 24; h = canvas.height = container.clientHeight - 24; }
@@ -121,7 +122,7 @@
         }
         window.addEventListener('blur', autoPause);
         document.addEventListener('visibilitychange', () => { if(document.hidden) autoPause(); });
-        window.onkeydown = (e) => { if(e.key === 'p' || e.key === 'P') togglePause(); };
+        const khKeys = {}; window.onkeydown = (e) => { khKeys[e.key.toLowerCase()] = true; if(e.key === 'p' || e.key === 'P') togglePause(); }; window.onkeyup = (e) => { khKeys[e.key.toLowerCase()] = false; };
         updateBestLine();
         
         function shake() {
@@ -156,6 +157,7 @@
                 if(ball.dx > 0 && Date.now() - ball.lastHit > 200) { ball.dx = -(Math.abs(ball.speed) + 0.5); shake(); ball.lastHit = Date.now(); flashP2 = 10; rally++; spawnBurst(w - 30, ball.y, '#0df'); }
             }
 
+            if(mode === 'two') { if(khKeys['w']) p2Y -= 14; if(khKeys['s']) p2Y += 14; p2Y = Math.max(0, Math.min(h - 120, p2Y)); }
             // 3 AI difficulty levels
             if(mode === 'cpu') {
                 const AI = { easy: { rate: 0.05, lead: 0 }, medium: { rate: 0.10, lead: 2 }, hard: { rate: 0.16, lead: 5 } }[aiLevel] || { rate: 0.10, lead: 2 };
@@ -163,7 +165,7 @@
                 p2Y += (target - p2Y) * AI.rate;
             }
             
-            if (ball.x < 0) { p2Score++; ball.x = w/2; saveBest(); rally = 0; if(p2Score >= 5) winner = 'CPU/P2 WINS!'; }
+            if (ball.x < 0) { p2Score++; ball.x = w/2; saveBest(); rally = 0; if(p2Score >= 5) winner = mode === 'two' ? 'PLAYER 2 WINS!' : (mode === 'cpu' ? 'CPU WINS!' : 'GAME OVER!'); }
             if (ball.x > w) { p1Score++; ball.x = w/2; saveBest(); rally = 0; if(p1Score >= 5) winner = 'PLAYER 1 WINS!'; }
         }
 
@@ -173,11 +175,8 @@
     // Draw Enhanced Trails
     ball.trail.forEach((p, i) => {
         ctx.globalAlpha = i / ball.trail.length;
-        let grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, ball.size * 2);
-        grad.addColorStop(0, '#0df');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(p.x, p.y, ball.size * 1.5, 0, Math.PI * 2); ctx.fill();
+        const ts = ball.size * 4;
+        ctx.drawImage(khGlowSprite, p.x - ts / 2, p.y - ts / 2, ts, ts);
     });
     ctx.globalAlpha = 1.0;
 

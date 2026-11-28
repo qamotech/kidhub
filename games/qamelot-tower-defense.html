@@ -266,7 +266,7 @@
         .upg-info { font-size: 11px; color: #aaddff; line-height: 1.35; background: rgba(0,0,0,0.5); padding: 6px 12px; border-radius: 8px; border: 1px solid #00d9ff; }
         .upg-info h3 { margin: 0 0 3px 0; color: #00ffff; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 5px #00ffff;}
         .hl { color: #fff; font-weight: bold; }
-        .c-purple { color: #00d9ff; }
+        .c-purple { color: #b388ff; }
         
         .upg-btn { background: linear-gradient(180deg, #cc8800, #885500); border: 1px solid #ffd700; border-radius: 6px; padding: 6px 12px; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
         .upg-btn:hover { background: linear-gradient(180deg, #ffaa00, #aa6600); box-shadow: 0 0 10px #ffd700; }
@@ -515,7 +515,7 @@ body.qtd-dragging, body.qtd-dragging * { cursor: grabbing !important; }
                 <div class="mode-grid">
                     <div class="mode-card active" data-mode="standard" onclick="selectGameMode('standard')">
                         <div class="mode-title">ROYAL CAMPAIGN</div>
-                        <p>100 handcrafted waves with boss encounters every 5/10 waves and unlockable ballistic weaponry at Wave 30.</p>
+                        <p>100 waves with boss encounters every 5/10 waves and unlockable ballistic weaponry at Wave 30.</p>
                     </div>
                     <div class="mode-card" data-mode="blitz" onclick="selectGameMode('blitz')">
                         <div class="mode-title">TURBO BLITZ</div>
@@ -769,6 +769,8 @@ const canvas = document.getElementById('game-canvas');
         autowave: false,
         fx: true
     };
+    try { Object.assign(GAME_CONFIG, JSON.parse(localStorage.getItem('qtd_config') || '{}')); } catch (e) {}
+    function saveQTD() { try { localStorage.setItem('qtd_config', JSON.stringify(GAME_CONFIG)); } catch (e) {} }
 
     let audioCtx = null;
     function getAudioCtx() {
@@ -1374,7 +1376,7 @@ const canvas = document.getElementById('game-canvas');
     }
 
     function selectDifficulty(diff) {
-        GAME_CONFIG.difficulty = diff;
+        GAME_CONFIG.difficulty = diff; saveQTD();
         document.querySelectorAll('.diff-card').forEach(c => {
             c.classList.toggle('active', c.getAttribute('data-diff') === diff);
         });
@@ -1382,7 +1384,7 @@ const canvas = document.getElementById('game-canvas');
     }
 
     function selectGameMode(mode) {
-        GAME_CONFIG.mode = mode;
+        GAME_CONFIG.mode = mode; saveQTD();
         document.querySelectorAll('.mode-card').forEach(c => {
             c.classList.toggle('active', c.getAttribute('data-mode') === mode);
         });
@@ -1391,6 +1393,7 @@ const canvas = document.getElementById('game-canvas');
 
     function toggleSetting(key, val) {
         GAME_CONFIG[key] = val;
+        saveQTD();
         playSoundEffect('place');
     }
 

@@ -10,7 +10,7 @@
 <link href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌟&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <style>
 :root {
   --bg: #1b1440;
@@ -631,7 +631,7 @@ const AudioSys = (() => {
     if (beat === 0) [0, 4, 7].forEach((iv) => hit(mtof(chordRoot + iv + 12), 1.2, "sine", 0.035));
   }
   function tick() {
-    if (!ctx || !theme) return;
+    if (!ctx || !theme || document.hidden) return;
     const spb = 60 / theme.bpm / 4;
     if (!(nextT > ctx.currentTime - 1)) nextT = ctx.currentTime + 0.05; // resume after a long stall: skip, don't replay
     for (let guard = 0; nextT < ctx.currentTime + 0.15 && guard < 32; guard++) { scheduleStep(nextT); nextT += spb; step++; }
@@ -2991,8 +2991,9 @@ function endRun(won, quit) {
   st.playSeconds += R.time;
   st.bestCombo = Math.max(st.bestCombo, R.bestCombo);
   st.bestLevel = Math.max(st.bestLevel, R.level);
-  const newBest = R.time > st.bestTime;
-  st.bestTime = Math.max(st.bestTime, R.time);
+  const elapsedTime = R.bossRush ? Math.max(0, R.time - 240) : R.time;
+  const newBest = elapsedTime > st.bestTime;
+  st.bestTime = Math.max(st.bestTime, elapsedTime);
   if (won) st.wins++;
   let score = 0;
   if (R.daily) {

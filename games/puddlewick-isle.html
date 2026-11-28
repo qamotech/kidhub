@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'none'">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#2a6f97">
 <meta name="color-scheme" content="light">
@@ -399,6 +399,7 @@ button{touch-action:manipulation}
 </style>
 </head>
 <body>
+<a href="../studio.html#arcade" target="_top" aria-label="Back to KidHub" style="position:fixed;top:10px;left:10px;z-index:9999;padding:10px 14px;border-radius:12px;border:2px solid #ffd84d;background:rgba(10,16,32,.88);color:#fff;font:700 14px system-ui;text-decoration:none">⬅️ KidHub</a>
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2a6f97;color:#fff;font-size:18px;line-height:1.5;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center">Puddlewick Isle needs JavaScript to play.</div></noscript>
 <canvas id="cv" tabindex="0" aria-label="Puddlewick Isle game world"></canvas>
 
@@ -1353,7 +1354,7 @@ function setSlot(i){if(![0,1,2].includes(i)||i===slotMeta.active)return;slotMeta
 function renameSlot(i){const n=prompt('Name save slot '+(i+1)+' (e.g. a kid’s name):',slotMeta.names[i]||'');if(n==null)return;slotMeta.names[i]=String(n).trim().slice(0,16);saveSlotMeta();renderSlots()}
 function renderSlots(){const row=$('tSlotRow');if(!row)return;row.innerHTML='';SLOT_KEYS.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(i===slotMeta.active?'':' alt');b.textContent=(i===slotMeta.active?'▶ ':'')+'💾 '+(i+1)+' · '+slotLabel(i);b.setAttribute('aria-label','Save slot '+(i+1)+': '+slotLabel(i));b.onclick=()=>setSlot(i);row.appendChild(b);const r=document.createElement('button');r.type='button';r.className='btn alt';r.textContent='✏️';r.title='Rename slot '+(i+1);r.setAttribute('aria-label','Rename save slot '+(i+1));r.onclick=()=>renameSlot(i);row.appendChild(r)})}
 function bakUp(j){try{if(j==null)j=localStorage.getItem(SAVE_KEY);if(!j)return false;const s=JSON.parse(j);if(!okSave(s)||(S&&s.seed!==S.seed))return false;localStorage.setItem(BAK_KEY,j);return true}catch(e){return false}}
-function save(){if(!S)return;let ok=true,j=null;S.at=Date.now();try{j=serialize();try{const prev=localStorage.getItem(SAVE_KEY);if(prev&&prev!==j)localStorage.setItem(BAK_KEY,prev)}catch(_){}localStorage.setItem(SAVE_KEY,j)}catch(e){S.objs=null;try{localStorage.removeItem(BAK_KEY);if(j==null)throw e;localStorage.setItem(SAVE_KEY,j)}catch(e2){ok=false}}G.lastSave=performance.now();
+function save(){if(!S)return;let ok=true,j=null;S.at=Date.now();try{j=serialize();try{const prev=localStorage.getItem(SAVE_KEY);if(prev&&prev!==j&&(G._bakN=(G._bakN|0)+1)%10===0)localStorage.setItem(BAK_KEY,prev)}catch(_){}localStorage.setItem(SAVE_KEY,j)}catch(e){S.objs=null;try{localStorage.removeItem(BAK_KEY);if(j==null)throw e;localStorage.setItem(SAVE_KEY,j)}catch(e2){ok=false}}G.lastSave=performance.now();
   if(ok){G.saveOk=true;G.savedAt=Date.now();G.saveWarn=0;if((G.saveN=(G.saveN|0)+1)%10===0)bakUp(j)}else{G.saveOk=false;if(!G.saveWarn){G.saveWarn=1;toast("Couldn't save in this browser. Use Settings > Export save.")}}}
 const hmTxt=t=>{const d=new Date(t),h=d.getHours();return `${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 function loadFrom(json){
@@ -4920,5 +4921,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 boot();
 })();
 </script>
+<!-- PRACTICE KIT -->
+<script src="../activity-kit.js" data-activity="puddlewick-isle" data-title="Puddlewick Isle" data-goals="[&quot;Explore the island and meet three characters.&quot;, &quot;Try one mini-game and describe how it works.&quot;, &quot;Customize your character and take a tour of a new area.&quot;]" defer></script>
+<!-- /PRACTICE KIT -->
 </body>
 </html>

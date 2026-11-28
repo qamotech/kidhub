@@ -81,3 +81,5 @@ body.portal-page>header{position:sticky;top:0;z-index:5}html:has(body.portal-pag
 .kh-lb-champs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .kh-lb-chip{padding:8px 14px;border-radius:999px;background:var(--p-soft);border:2px solid var(--p-accent);font-weight:800}
 .kh-lb-table td:first-child{width:44px;text-align:center;font-size:18px}
+/* Rendering speed: let the browser skip off-screen card layout/paint (Fire-tablet friendly) */
+.kh-card{content-visibility:auto;contain-intrinsic-size:auto 320px}

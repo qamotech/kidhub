@@ -13,11 +13,11 @@
 <style>
         :root {
             --neon-green: #39ff14;
-            --neon-pink: #ffb703;
+            --neon-pink: #ff5da2;
             --neon-purple: #8a4fcf;
-            --neon-gold: #cfb997;
+            --neon-gold: #ffd84d;
             --neon-red: #ff3333;
-            --neon-blue: #8a4fcf;
+            --neon-blue: #38bdf8;
             
             --bg-color: #0a060d;
             --panel-bg: rgba(22, 14, 28, 0.85);
@@ -608,7 +608,7 @@
             if (bgmTimer) clearInterval(bgmTimer);
             bgmIndex = 0;
             bgmTimer = setInterval(() => {
-                if (muteCheckbox.checked || !gameState.active) return;
+                if (muteCheckbox.checked || !gameState.active || document.hidden) return;
                 try {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
@@ -1091,8 +1091,22 @@
             startGame();
         }
 
+        let khPaused = false;
+        const khPauseDiv = document.createElement('div');
+        khPauseDiv.textContent = '⏸ PAUSED — press P to resume';
+        khPauseDiv.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;background:rgba(2,6,18,.72);color:#fff;font:800 26px system-ui;z-index:9998;text-align:center';
+        document.body.appendChild(khPauseDiv);
+        const khPauseBtn = document.createElement('button');
+        khPauseBtn.type = 'button'; khPauseBtn.textContent = '⏸'; khPauseBtn.setAttribute('aria-label', 'Pause or resume');
+        khPauseBtn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;width:46px;height:46px;border-radius:12px;border:2px solid #8a4fcf;background:#141b31;color:#fff;font-size:20px;cursor:pointer';
+        document.body.appendChild(khPauseBtn);
+        function khTogglePause() { if (!gameState.active) return; khPaused = !khPaused; khPauseDiv.style.display = khPaused ? 'grid' : 'none'; }
+        khPauseBtn.addEventListener('click', khTogglePause);
+        window.addEventListener('keydown', (e) => { if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') khTogglePause(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden && gameState.active && !khPaused) khTogglePause(); });
         function gameTick() {
             if (!gameState.active) return;
+            if (khPaused) { requestAnimationFrame(gameTick); return; }
 
             const speed = 8;
             if (keys.a || keys.ArrowLeft) gameState.playerX = Math.max(30, gameState.playerX - speed);
