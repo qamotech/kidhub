@@ -7227,6 +7227,21 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
   body.bbr-revamp-touch-on #bbrTouchPad{display:flex}
   #bbrTouchPad .cluster{display:flex;align-items:flex-end;gap:.5rem;pointer-events:none}
   #bbrTouchPad .dpad{display:grid;grid-template-columns:repeat(3,3.4rem);grid-template-rows:repeat(2,3.4rem);gap:.32rem;pointer-events:none}
+  /* Round analog stick (GemFall-style): one big circle + floating knob,
+     8-way output into the same touch set the D-pad buttons used. */
+  #bbrTouchPad .bstick{position:relative;width:8.6rem;height:8.6rem;border-radius:50%;flex:0 0 auto;
+    border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(10,14,34,.55) 72%);
+    pointer-events:auto;touch-action:none;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 -6px 0 rgba(0,0,0,.25)}
+  #bbrTouchPad .bstick.on{border-color:#ffd84d;box-shadow:0 0 24px rgba(255,216,77,.5),inset 0 -6px 0 rgba(0,0,0,.25)}
+  #bbrTouchPad .bstick-knob{position:absolute;left:50%;top:50%;width:3.4rem;height:3.4rem;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(148,178,255,.8) 45%,rgba(38,52,110,.95));
+    box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 -5px 0 rgba(0,0,0,.25)}
+  #bbrTouchPad .bstick .dir{position:absolute;font-size:.8rem;color:rgba(255,255,255,.55);pointer-events:none;line-height:1}
+  #bbrTouchPad .bstick .du{top:.45rem;left:50%;transform:translateX(-50%)}
+  #bbrTouchPad .bstick .dd{bottom:.45rem;left:50%;transform:translateX(-50%)}
+  #bbrTouchPad .bstick .dl{left:.5rem;top:50%;transform:translateY(-50%)}
+  #bbrTouchPad .bstick .dr{right:.5rem;top:50%;transform:translateY(-50%)}
   #bbrTouchPad .actions{display:grid;grid-template-columns:repeat(4,3.4rem);grid-template-rows:repeat(2,3.4rem);gap:.32rem;pointer-events:none}
   #bbrTouchPad button{pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.55);
     border-radius:50%;background:rgba(10,14,34,.62);color:#fff;font-weight:1000;line-height:1;
@@ -7250,6 +7265,8 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
   body.bbr-revamp-touch-on.pad-hidden #bbrTouchToggle{display:block}
   @media (max-width:640px){
     #bbrTouchPad{left:.35rem;right:.35rem;bottom:.35rem}
+    #bbrTouchPad .bstick{width:7.8rem;height:7.8rem}
+    #bbrTouchPad .bstick-knob{width:3.1rem;height:3.1rem}
     #bbrTouchPad .dpad{grid-template-columns:repeat(3,3rem);grid-template-rows:repeat(2,3rem);gap:.28rem}
     #bbrTouchPad .actions{grid-template-columns:repeat(4,3rem);grid-template-rows:repeat(2,3rem);gap:.28rem}
     #bbrTouchPad button{background:rgba(10,14,34,.56)}
@@ -7272,9 +7289,9 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
       '<button type="button" data-rt="' + name + '"' + (cls ? ' class="' + cls + '"' : '') +
       ' aria-label="' + lb + '"><span class="ic">' + ic + '</span><span class="lb">' + lb + "</span></button>";
     pad.innerHTML =
-      '<div class="cluster"><div class="dpad">' +
-        '<span class="spacer"></span>' + B("up", "▲", "Up") + '<span class="spacer"></span>' +
-        B("left", "◀", "Left") + B("down", "▼", "Down") + B("right", "▶", "Right") +
+      '<div class="cluster"><div class="bstick" id="bbrStick" role="application" aria-label="Movement stick">' +
+        '<span class="dir du">▲</span><span class="dir dl">◀</span><span class="dir dd">▼</span><span class="dir dr">▶</span>' +
+        '<div class="bstick-knob"></div>' +
       "</div></div>" +
       '<div class="cluster"><div class="actions">' +
         B("smash", "💥", "Smash") + B("melee", "🥊", "Strike") + B("punch", "👊", "Punch") + B("special", "🌀", "Pulse") +
@@ -7310,9 +7327,46 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
       btn.addEventListener("pointercancel", off);
       btn.addEventListener("lostpointercapture", off);
     });
+    // Round stick: drag the knob; the vector becomes 8-way digital input in
+    // the same touch set (left/right/up/down), so readControls needs no changes.
+    const stick = pad.querySelector("#bbrStick"), knob = stick.querySelector(".bstick-knob");
+    const STICK_DIRS = ["left", "right", "up", "down"];
+    let stickId = null;
+    function stickVec(e) {
+      const r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const max = Math.max(20, r.width / 2 - 6), l = Math.hypot(dx, dy);
+      if (l > max) { dx *= max / l; dy *= max / l; }
+      return { dx, dy, max };
+    }
+    function stickApply(e) {
+      const v = stickVec(e);
+      knob.style.transform = "translate(calc(-50% + " + v.dx + "px), calc(-50% + " + v.dy + "px))";
+      const nx = v.dx / v.max, ny = v.dy / v.max;
+      if (Math.hypot(nx, ny) < 0.3) { STICK_DIRS.forEach(d => touch.delete(d)); return; }
+      const set = (name, on) => { if (on) touch.add(name); else touch.delete(name); };
+      set("right", nx > 0.34); set("left", nx < -0.34); set("down", ny > 0.34); set("up", ny < -0.34);
+    }
+    function stickEnd() {
+      stickId = null;
+      STICK_DIRS.forEach(d => touch.delete(d));
+      knob.style.transform = "translate(-50%,-50%)";
+      stick.classList.remove("on");
+    }
+    stick.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      stickId = e.pointerId;
+      try { stick.setPointerCapture(e.pointerId); } catch (err) {}
+      stick.classList.add("on");
+      stickApply(e);
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+    });
+    stick.addEventListener("pointermove", e => { if (e.pointerId === stickId) stickApply(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev =>
+      stick.addEventListener(ev, e => { if (e.pointerId === stickId) stickEnd(); }));
     if (isTouch) document.body.classList.add("bbr-revamp-touch-on");
     window.BBRRevampTouch = {
-      version: "1.0.0", active: true, isTouch,
+      version: "1.1.0", active: true, isTouch, stick: true,
       visible: () => document.body.classList.contains("bbr-revamp-touch-on") && !document.body.classList.contains("pad-hidden"),
       pressed: () => [...touch],
       buttons: () => pad.querySelectorAll("button[data-rt]").length,
@@ -10381,6 +10435,8 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
   #bbrTouchToggle{font-size:.8rem;padding:.7rem .85rem}
   /* Landscape phones: compact pad so the stage keeps the middle of the screen */
   @media (max-height:480px){
+    #bbrTouchPad .bstick{width:6.6rem;height:6.6rem}
+    #bbrTouchPad .bstick-knob{width:2.7rem;height:2.7rem}
     #bbrTouchPad .dpad{grid-template-columns:repeat(3,2.55rem);grid-template-rows:repeat(2,2.55rem);gap:.24rem}
     #bbrTouchPad .actions{grid-template-columns:repeat(4,2.55rem);grid-template-rows:repeat(2,2.55rem);gap:.24rem}
     body.bbr-in-match #bbrTouchPad{bottom:calc(env(safe-area-inset-bottom,0px) + 6px)!important}
