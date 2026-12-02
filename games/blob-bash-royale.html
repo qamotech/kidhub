@@ -10433,6 +10433,33 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
 })();
 </script>
 <!-- BBR-TOUCH-FIX:END -->
+<!-- BBR-ZOOM-CLEAN:START -->
+<style id="bbr-zoom-clean-css">
+  /* Nathan 2026-12-01: zoom ALL menus out 30% (content shrinks, surfaces keep
+     their coverage — verified: zoom on these containers keeps full size). */
+  #selectScreen{zoom:.7}
+  .bbr-panel{zoom:.7}
+  .bbr-dialog{zoom:.7}
+  .bbr-fam-card{zoom:.7}
+  #bbrFamPanel{zoom:.7}
+  #bbrRecordsCard{zoom:.7}
+  .bbr-tourney-panel{zoom:.7}
+  #bbrBossPanel{zoom:.7}
+  #bbrKids>*{zoom:.7}
+  /* When a match starts, every menu item leaves the view: no Live HUD bars,
+     no card meters, no stats lines, no tier badges, no card panels — just the
+     blobs, the arena, name + damage % + stock dots floating in the corners,
+     the timer chip, and the controls. */
+  body.bbr-in-match #bbrLiveHud{display:none!important}
+  body.bbr-in-match .fighter-card .bars{display:none!important}
+  body.bbr-in-match .fighter-card p{display:none!important}
+  body.bbr-in-match .bbr-hud-tier{display:none!important}
+  body.bbr-in-match .fighter-card{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script id="bbr-zoom-clean">
+window.BBRZoomClean = { version: "1.0.0", menuZoom: 0.7, inMatchClean: true };
+</script>
+<!-- BBR-ZOOM-CLEAN:END -->
 <!-- PRACTICE KIT -->
 <script src="../activity-kit.js" data-activity="blob-bash-royale" data-title="Blob Bash Royale" data-goals="[&quot;Practice recovery after leaving a platform.&quot;, &quot;Use a defensive option before attacking.&quot;, &quot;Compare two fighters or stages and note a difference.&quot;]" defer></script>
 <!-- /PRACTICE KIT -->
