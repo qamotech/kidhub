@@ -1389,11 +1389,17 @@ function renderSelect() {
       return pickupChoices.find(choice => choice.id === selectedPickups).count;
     }
 
+    let bbrCW = 0, bbrCH = 0;
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const dpr = Math.min(window.devicePixelRatio || 1,
+        (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 1.5 : 1.75);
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      if (w === bbrCW && h === bbrCH) return;
+      bbrCW = w; bbrCH = h;
+      canvas.width = w;
+      canvas.height = h;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -3303,10 +3309,11 @@ function renderSelect() {
       document.querySelector("#padStatus").textContent = `${padText} | ${boards[boardIndex].name}`;
     }
 
-    function tick(now) {
-      const dt = Math.min(100, now - last);
-      last = now;
-      for (let i = 0; i < Math.min(6, Math.max(1, Math.round(dt / 16.7))); i++) {
+    const BBR_STEP_MS = 1000 / 60;
+    const BBR_PACE = 1.2;
+    window.__bbrPace = BBR_PACE;
+    let bbrAcc = 0;
+    function stepOnce() {
         gamepadName = "";
         const controls = readControls(0);
         if (!matchStarted) {
@@ -3332,10 +3339,18 @@ function renderSelect() {
           }
         }
         if (!paused) updateParticles();
-      }
+    }
+    function tick(now) {
+      requestAnimationFrame(tick);
+      let dt = now - last;
+      last = now;
+      if (!(dt > 0)) dt = 0; else if (dt > 250) dt = 250;
+      bbrAcc += dt * BBR_PACE;
+      let steps = 0;
+      while (bbrAcc >= BBR_STEP_MS && steps < 5) { stepOnce(); bbrAcc -= BBR_STEP_MS; steps++; }
+      if (steps === 5 && bbrAcc >= BBR_STEP_MS) bbrAcc = BBR_STEP_MS * 0.999;
       render();
       updateHud();
-      requestAnimationFrame(tick);
     }
 
     window.addEventListener("resize", resize);
@@ -3395,7 +3410,7 @@ function renderSelect() {
   @media(max-width:900px){.bbr-options{grid-template-columns:repeat(2,minmax(0,1fr))}.bbr-live-hud{inset:6rem .55rem auto}.bbr-command-button{bottom:66px}}
   @media(max-width:560px){.bbr-modal{padding:6px}.bbr-panel{max-height:calc(100vh - 12px);border-radius:16px}.bbr-options{grid-template-columns:1fr}.bbr-panel-head{padding:15px}.bbr-panel-foot{align-items:stretch;flex-direction:column}.bbr-live-hud{grid-template-columns:1fr 1fr;inset:7.7rem .45rem auto}.bbr-timer{grid-column:1/-1;grid-row:1}.bbr-live-hud .right{text-align:left}.bbr-dialog-actions{grid-template-columns:1fr}.bbr-dialog-actions .bbr-action:first-child{grid-column:auto}.bbr-feature-list{grid-template-columns:1fr}}
 </style>
-<button aria-haspopup="dialog" class="bbr-command-button" id="bbrOpenCommand" type="button">Battle Lab · 20 Options</button>
+<button aria-haspopup="dialog" class="bbr-command-button" id="bbrOpenCommand" type="button">Battle Lab</button>
 <div aria-hidden="true" aria-labelledby="bbrCommandTitle" aria-modal="true" class="bbr-modal" id="bbrCommand" role="dialog">
 <div class="bbr-panel"><div class="bbr-panel-head"><div><h2 id="bbrCommandTitle">Royale Battle Lab</h2><p>Live rules lab for shaping every fight. Changes save on this device.</p></div><button aria-label="Close battle lab" class="bbr-close" id="bbrCloseCommand" type="button">×</button></div><div class="bbr-options" id="bbrOptions"></div><div class="bbr-panel-foot"><span id="bbrOptionSummary">All systems online</span><div class="bbr-actions"><button class="bbr-action" id="bbrShowFeatures" type="button">40 Upgrade Notes</button><button class="bbr-action" id="bbrDefaults" type="button">Restore Defaults</button><button class="bbr-action primary" id="bbrApply" type="button">Apply &amp; Fight</button></div></div></div>
 </div>
@@ -3479,7 +3494,7 @@ function renderSelect() {
     if(resetArena&&matchStarted) applyBoard(); save(); renderSelect();
     q("#bbrOptionSummary").textContent=`All systems online · ${boards[boardIndex].name}`;
   };
-  const renderMenu = () => { const root=q("#bbrOptions"); root.innerHTML=""; MENU.forEach((item,index)=>{const card=document.createElement("div");card.className="bbr-option";const label=document.createElement("label");label.htmlFor=`bbr-opt-${item.key}`;label.innerHTML=`<span>${item.label}</span><b>${String(index+1).padStart(2,"0")}</b>`;const select=document.createElement("select");select.id=`bbr-opt-${item.key}`;select.dataset.menuOption=String(index+1);item.choices.forEach(choice=>{const option=document.createElement("option");option.value=choice.value;option.textContent=choice.label;option.selected=config[item.key]===choice.value;select.appendChild(option)});select.addEventListener("change",()=>{config[item.key]=select.value;applyConfig(item.key==="arena")});card.append(label,select);root.appendChild(card)}); };
+  const renderMenu = () => { const root=q("#bbrOptions"); root.innerHTML=""; const CORE=["matchType","stocks","timer","cpuLevel","arena","hazards","pickups","audio"]; const more=document.createElement("details"); more.className="bbr-more-opts"; const sum=document.createElement("summary"); sum.textContent="More options \u00b7 tuning, camera & engine"; more.appendChild(sum); const grid=document.createElement("div"); grid.className="bbr-more-grid"; more.appendChild(grid); MENU.forEach((item,index)=>{const card=document.createElement("div");card.className="bbr-option";const label=document.createElement("label");label.htmlFor=`bbr-opt-${item.key}`;label.innerHTML=`<span>${item.label}</span><b>${String(index+1).padStart(2,"0")}</b>`;const select=document.createElement("select");select.id=`bbr-opt-${item.key}`;select.dataset.menuOption=String(index+1);item.choices.forEach(choice=>{const option=document.createElement("option");option.value=choice.value;option.textContent=choice.label;option.selected=config[item.key]===choice.value;select.appendChild(option)});select.addEventListener("change",()=>{config[item.key]=select.value;applyConfig(item.key==="arena")});card.append(label,select);(CORE.includes(item.key)?root:grid).appendChild(card)}); root.appendChild(more); };
   const renderFeatures = () => { q("#bbrFeatureList").innerHTML=FEATURES.map((feature,index)=>`<span><b>${String(index+1).padStart(2,"0")}</b>${feature}</span>`).join(""); };
   const resetMatchStats = () => { Object.assign(match,{hits1:0,hits2:0,damage1:0,damage2:0,parries:0,items:0,kos:0,startedAt:performance.now(),resultShown:false,lastLead:"",announcedCountdown:-1,sudden:false,suddenAt:0}); q("#bbrResults").classList.remove("show"); q("#bbrResults").setAttribute("aria-hidden","true"); announce(config.matchType==="training"?"TRAINING LAB ONLINE":"ROYALE BATTLE READY",1700); };
   const baseStartMatch = startMatch;
@@ -3577,8 +3592,8 @@ function renderSelect() {
   const baseRender=render;render=function(){const raw=shake,shakeFactor=factor("shake");shake=raw*shakeFactor;baseRender();shake=raw*.86;drawEdgeIndicators()};
 
   function formatTime(seconds){const value=Math.max(0,Math.ceil(seconds));return`${Math.floor(value/60)}:${String(value%60).padStart(2,"0")}`}
-  function showResults(){if(A.match.resultShown||A.training)return;A.match.resultShown=true;A.career.matches++;if(matchWinner==="PLAYER 1")A.career.wins++;else A.career.losses++;A.saveCareer();q("#bbrWinner").textContent=`${matchWinner} WINS`;q("#bbrResultBrief").textContent=`${boards[boardIndex].name} · ${colors[p1Choice].name} vs ${colors[p2Choice].name}`;q("#bbrResultTime").textContent=formatTime(matchFrames/60);q("#bbrResultHits").textContent=String(A.match.hits1+A.match.hits2);q("#bbrResultDamage").textContent=String(Math.round(Math.max(A.match.damage1||0,A.match.damage2||0)));q("#bbrResultParries").textContent=String(A.match.parries);q("#bbrResultItems").textContent=String(A.match.items);q("#bbrResultRecord").textContent=`${A.career.wins}-${A.career.losses}`;q("#bbrResults").classList.add("show");q("#bbrResults").setAttribute("aria-hidden","false");A.announce(`${matchWinner} CLAIMS THE CROWN`,2200);if(matchWinner==="PLAYER 1")A.unlock("first-win","Crowned Champion","Won a Royale match.")}
-  const baseHud=updateHud;updateHud=function(){baseHud();document.body.classList.toggle("bbr-in-fight",!!(matchStarted&&fightLive));const training=A.training,timer=Number(A.config.timer);let timeText="∞";if(matchStarted&&fightLive&&!training&&timer>0&&countdown<=0){const elapsed=matchFrames/60,remaining=timer-elapsed;if(remaining<=0&&!A.match.sudden){A.match.sudden=true;A.match.suddenAt=matchFrames;p1.damage=Math.max(250,p1.damage);p2.damage=Math.max(250,p2.damage);p1.stocks=Math.max(1,p1.stocks);p2.stocks=Math.max(1,p2.stocks);A.announce("SUDDEN DEATH · NEXT LAUNCH WINS",2500);A.unlock("overtime","Beyond the Bell","Reached sudden-death overtime.")}if(A.match.sudden){timeText="SD";if(matchFrames-(A.match.suddenAt||matchFrames)>1800){matchWinner=p1.damage<=p2.damage?"PLAYER 1":p2.cpu?"CPU":"PLAYER 2";fightLive=false}}else timeText=formatTime(remaining)}q("#bbrTimer").textContent=training?"LAB":timeText;q("#bbrModeLabel").textContent=training?"Training":gameMode==="two"?"2 Players":`${A.config.cpuLevel} CPU`;q("#bbrArenaLabel").textContent=boards[boardIndex].name;q("#bbrP1Combo").textContent=p1.combo>1?`${p1.combo} HIT STREAK`:p1.rage?"RAGE MODE":p1.specialCooldown<=0?"Pulse Ready":"Engaged";q("#bbrP2Combo").textContent=p2.combo>1?`${p2.combo} HIT STREAK`:p2.rage?"RAGE MODE":p2.specialCooldown<=0?"Pulse Ready":"Engaged";q("#bbrP1Ultimate").style.setProperty("--w",`${Math.min(100,(p1.damageDealt%150)/1.5)}%`);q("#bbrP2Ultimate").style.setProperty("--w",`${Math.min(100,(p2.damageDealt%150)/1.5)}%`);q("#bbrPause").classList.toggle("show",paused&&matchStarted);q("#bbrPause").setAttribute("aria-hidden",String(!(paused&&matchStarted)));q("#modeTraining").classList.toggle("active",training);if(matchStarted&&!fightLive)showResults();if(countdown>0){const cue=countdown>120?3:countdown>60?2:1;if(cue!==A.match.announcedCountdown){A.match.announcedCountdown=cue;sound("ready",180+cue*90,.08)}}};
+  function showResults(){if(A.match.resultShown||A.training)return;A.match.resultShown=true;A.career.matches++;if(matchWinner==="PLAYER 1")A.career.wins++;else A.career.losses++;A.saveCareer();q("#bbrWinner").textContent=`${matchWinner} WINS`;q("#bbrResultBrief").textContent=`${boards[boardIndex].name} · ${colors[p1Choice].name} vs ${colors[p2Choice].name}`;q("#bbrResultTime").textContent=formatTime(matchFrames/(60*(window.__bbrPace||1)));q("#bbrResultHits").textContent=String(A.match.hits1+A.match.hits2);q("#bbrResultDamage").textContent=String(Math.round(Math.max(A.match.damage1||0,A.match.damage2||0)));q("#bbrResultParries").textContent=String(A.match.parries);q("#bbrResultItems").textContent=String(A.match.items);q("#bbrResultRecord").textContent=`${A.career.wins}-${A.career.losses}`;q("#bbrResults").classList.add("show");q("#bbrResults").setAttribute("aria-hidden","false");A.announce(`${matchWinner} CLAIMS THE CROWN`,2200);if(matchWinner==="PLAYER 1")A.unlock("first-win","Crowned Champion","Won a Royale match.")}
+  const baseHud=updateHud;updateHud=function(){baseHud();document.body.classList.toggle("bbr-in-fight",!!(matchStarted&&fightLive));const training=A.training,timer=Number(A.config.timer);let timeText="∞";if(matchStarted&&fightLive&&!training&&timer>0&&countdown<=0){const elapsed=matchFrames/(60*(window.__bbrPace||1)),remaining=timer-elapsed;if(remaining<=0&&!A.match.sudden){A.match.sudden=true;A.match.suddenAt=matchFrames;p1.damage=Math.max(250,p1.damage);p2.damage=Math.max(250,p2.damage);p1.stocks=Math.max(1,p1.stocks);p2.stocks=Math.max(1,p2.stocks);A.announce("SUDDEN DEATH · NEXT LAUNCH WINS",2500);A.unlock("overtime","Beyond the Bell","Reached sudden-death overtime.")}if(A.match.sudden){timeText="SD";if(matchFrames-(A.match.suddenAt||matchFrames)>(1800*(window.__bbrPace||1))){matchWinner=p1.damage<=p2.damage?"PLAYER 1":p2.cpu?"CPU":"PLAYER 2";fightLive=false}}else timeText=formatTime(remaining)}q("#bbrTimer").textContent=training?"LAB":timeText;q("#bbrModeLabel").textContent=training?"Training":gameMode==="two"?"2 Players":`${A.config.cpuLevel} CPU`;q("#bbrArenaLabel").textContent=boards[boardIndex].name;q("#bbrP1Combo").textContent=p1.combo>1?`${p1.combo} HIT STREAK`:p1.rage?"RAGE MODE":p1.specialCooldown<=0?"Pulse Ready":"Engaged";q("#bbrP2Combo").textContent=p2.combo>1?`${p2.combo} HIT STREAK`:p2.rage?"RAGE MODE":p2.specialCooldown<=0?"Pulse Ready":"Engaged";q("#bbrP1Ultimate").style.setProperty("--w",`${Math.min(100,(p1.damageDealt%150)/1.5)}%`);q("#bbrP2Ultimate").style.setProperty("--w",`${Math.min(100,(p2.damageDealt%150)/1.5)}%`);q("#bbrPause").classList.toggle("show",paused&&matchStarted);q("#bbrPause").setAttribute("aria-hidden",String(!(paused&&matchStarted)));q("#modeTraining").classList.toggle("active",training);if(matchStarted&&!fightLive)showResults();if(countdown>0){const cue=countdown>120?3:countdown>60?2:1;if(cue!==A.match.announcedCountdown){A.match.announcedCountdown=cue;sound("ready",180+cue*90,.08)}}};
 
   const baseResetStats=A.resetMatchStats;A.resetMatchStats=function(){baseResetStats();A.match.damage1=0;A.match.damage2=0;A.match.sudden=false;A.match.suddenAt=0};
   q("#bbrResume").addEventListener("click",()=>sound("ready",330,.05));
@@ -9712,6 +9727,7 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
       }, 200);
       (function drawFx() {
         requestAnimationFrame(drawFx);
+        if (!parts.length) { if (fx.width) { fx.width = 0; fx.height = 0; } return; }
         var r = main.getBoundingClientRect();
         if (fx.width !== Math.round(r.width) || fx.height !== Math.round(r.height)) { fx.width = Math.round(r.width); fx.height = Math.round(r.height); }
         fctx.clearRect(0, 0, fx.width, fx.height);
@@ -10714,6 +10730,148 @@ if(panel&&opts){ const blk=document.createElement("div"); blk.className="bb-lab-
         else slow=0; } } }
   requestAnimationFrame(loop); })();
 }catch(e){ try{ console.warn("bbr-fix-102",e); }catch(_){} }})();
+</script>
+
+
+<style id="bbr-fix-103-css">
+/* ===== Blob Bash v1.0.3 — PHONE-FIRST fix layer =====
+   Nathan's Note 20 report (Dec 5): choppy, flickering, slow, controls
+   invisible, screen not maximized, menus too deep. Phone leads now. */
+/* The canvas never flashes white/black on a cleared frame */
+#game{background:#07112b}
+/* --- maximized stage: in a match on a touch device the stage owns the
+   whole screen (replaces the old 66dvh strip). Height comes from the
+   JS-locked --bbr-app-h so mobile chrome show/hide can't resize the
+   stage mid-fight (that resize was re-clearing the canvas = flicker). */
+body.bbr-phone.bbr-in-match .stage-shell{position:fixed!important;inset:0!important;
+  width:100vw!important;height:var(--bbr-app-h,100dvh)!important;max-height:none!important;
+  aspect-ratio:auto!important;border-radius:0!important;border:0!important;z-index:2000}
+body.bbr-phone.bbr-in-match #game{width:100%!important;height:100%!important;display:block}
+/* --- rotate prompt: portrait + in a match on a phone --- */
+#bbRotate{display:none;position:fixed;inset:0;z-index:2147482500;place-items:center;
+  background:rgba(4,6,18,.88);padding:20px}
+@media (orientation:portrait){
+  body.bbr-phone.bbr-in-match #bbRotate{display:grid}
+}
+#bbRotate .bb-rot-card{max-width:320px;text-align:center;color:#fff;border:2px solid #ffd84d;
+  border-radius:20px;padding:22px 18px;background:rgba(10,14,34,.95);
+  font-family:"Nunito",system-ui,sans-serif}
+#bbRotate .bb-rot-ic{font-size:3rem;line-height:1;margin-bottom:.5rem}
+#bbRotate b{display:block;font:1000 1.35rem "Baloo 2","Nunito",sans-serif;letter-spacing:.02em;margin-bottom:.4rem}
+#bbRotate span{font-size:.92rem;color:#c9d6ee;line-height:1.45}
+/* --- controls: BIG, bright, unmissable, and never faded/hidden mid-match --- */
+body.bbr-phone.bbr-in-match #bbrTouchPad{position:fixed!important;
+  left:calc(env(safe-area-inset-left,0px) + 10px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 10px)!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+  z-index:2100!important;opacity:1!important}
+body.bbr-revamp-touch-on.bbr-in-match #bbrTouchPad{display:flex!important}
+body.bbr-in-match #bbrTouchToggle{display:none!important}
+#bbrTouchPad .bstick{width:9.4rem;height:9.4rem;border:3px solid #ffd84d;
+  background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.22),rgba(8,10,28,.88) 74%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.55)}
+#bbrTouchPad .bstick-knob{width:3.9rem;height:3.9rem;border:2px solid rgba(255,255,255,.85)}
+#bbrTouchPad .bstick .dir{color:#ffd84d;font-size:1rem}
+#bbrTouchPad .dpad{grid-template-columns:repeat(3,3.9rem);grid-template-rows:repeat(2,3.9rem);gap:.4rem}
+#bbrTouchPad .actions{grid-template-columns:repeat(4,3.9rem);grid-template-rows:repeat(2,3.9rem);gap:.4rem}
+#bbrTouchPad button{border:3px solid rgba(255,255,255,.92);background:rgba(8,10,28,.9);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.5)}
+#bbrTouchPad button .ic{font-size:1.4rem}
+#bbrTouchPad button .lb{font-size:.62rem;opacity:1}
+#bbrTouchPad button[data-rt="punch"]{background:rgba(230,0,18,.92)}
+#bbrTouchPad button[data-rt="melee"]{background:rgba(46,107,255,.92)}
+#bbrTouchPad button[data-rt="smash"]{background:rgba(255,123,53,.94)}
+#bbrTouchPad button[data-rt="special"]{background:rgba(154,92,255,.92)}
+#bbrTouchPad button[data-rt="jump"]{background:rgba(20,160,128,.92)}
+@media (max-width:640px){
+  #bbrTouchPad .bstick{width:9.4rem;height:9.4rem}
+  #bbrTouchPad .bstick-knob{width:3.9rem;height:3.9rem}
+  #bbrTouchPad .dpad{grid-template-columns:repeat(3,3.9rem);grid-template-rows:repeat(2,3.9rem)}
+  #bbrTouchPad .actions{grid-template-columns:repeat(4,3.9rem);grid-template-rows:repeat(2,3.9rem)}
+  #bbrTouchPad button .ic{font-size:1.4rem}
+  #bbrTouchPad button .lb{font-size:.62rem}
+}
+/* pause button: full-size, yellow-ringed, always reachable in a fight */
+#bbPauseBtn{width:3.4rem;height:3.4rem;border:3px solid #ffd84d;background:rgba(8,10,28,.9);font-size:1.4rem}
+/* --- menus pared down --- */
+@media (max-width:920px){
+  .side{display:none!important}
+  .app>main{grid-template-columns:minmax(0,1fr)!important}
+  .option-row button,.mode-switch button{min-height:44px}
+}
+#bbrHelp{display:none!important}
+#bbSetupFold{margin:.2rem 0 .4rem;border:1px solid rgba(116,244,255,.3);border-radius:14px;
+  background:rgba(255,255,255,.045);padding:.35rem .7rem .7rem}
+#bbSetupFold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;
+  font:1000 .85rem "Nunito",system-ui,sans-serif;letter-spacing:.05em;color:#eaf4ff;text-transform:uppercase}
+#bbSetupFold .match-options{margin-top:.3rem}
+.bbr-more-opts{grid-column:1/-1;border:1px solid rgba(255,255,255,.2);border-radius:14px;
+  background:rgba(255,255,255,.04);padding:.4rem .8rem .8rem}
+.bbr-more-opts>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;
+  font:1000 .8rem "Nunito",system-ui,sans-serif;letter-spacing:.07em;color:#dfe8f8;text-transform:uppercase}
+.bbr-more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:900px){.bbr-more-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bbr-more-grid{grid-template-columns:1fr}}
+</style>
+
+<script id="bbr-fix-103">
+/* ===== Blob Bash v1.0.3 — phone-first fix layer (JS) ===== */
+(()=>{try{
+"use strict";
+const q=s=>document.querySelector(s);
+const coarse=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches);
+if(coarse)document.body.classList.add("bbr-phone");
+/* Stable app height: locked on load + orientation change; mid-match
+   resizes are ignored so browser chrome can't resize the stage. */
+const rootEl=document.documentElement;
+let lastW=window.innerWidth;
+const setH=()=>{ lastW=window.innerWidth; rootEl.style.setProperty("--bbr-app-h",window.innerHeight+"px"); };
+setH();
+addEventListener("orientationchange",()=>setTimeout(setH,80));
+/* Mid-match, browser-chrome show/hide fires height-only resizes — those
+   are ignored (they used to re-clear the canvas = flicker). A rotation
+   changes the WIDTH too, and that always re-locks the height, in or out
+   of a match. (Found in twin verification: an in-match rotation left
+   the stage locked to the portrait height.) */
+let rT=0; addEventListener("resize",()=>{ const inMatch=document.body.classList.contains("bbr-in-match"); if(inMatch&&window.innerWidth===lastW)return; clearTimeout(rT); rT=setTimeout(setH,250); });
+/* Touch devices: canvas shadowBlur is the single most expensive 2D op
+   on phone GPUs and the fighter/pulse glows pay it every frame. Clamp
+   the shared multiplier to 0 — strokes/fills/sprites still draw, the
+   blur pass goes away. Desktop keeps its glow. */
+if(coarse){ try{ Object.defineProperty(window,"__bbrShadow",{configurable:true,get(){return 0;},set(){}}); }catch(e){ window.__bbrShadow=0; } }
+/* HUD throttle: the stock updater rewrites ~24 DOM nodes every rAF.
+   Gate it on a cheap state signature + a 150 ms floor; state changes
+   (damage, stocks, pause, countdown) pass through immediately. */
+try{ const realHud=updateHud; let sig="",lastHud=0;
+  updateHud=function(){ const now=performance.now(); let s="";
+    try{ s=[matchStarted?1:0,fightLive?1:0,paused?1:0,Math.round(p1.damage),Math.round(p2.damage),p1.stocks,p2.stocks,Math.ceil(countdown/60),p1.combo,p2.combo,Math.floor(matchFrames/72)].join("|"); }catch(e){ s=""; }
+    if(s&&s===sig&&now-lastHud<150)return;
+    sig=s; lastHud=now; realHud(); };
+}catch(e){}
+/* Select screen pared: Stocks/CPU/Pickups/Hazards + Board fold behind
+   one "Match Setup" disclosure on phones (open by default on desktop).
+   Play path on a phone is now: mode -> fighters -> Start. */
+try{ const so=q("#selectScreen"),mo=q(".match-options"),bb=q("#boardOptions")&&q("#boardOptions").closest(".option-box");
+  if(so&&mo){ const d=document.createElement("details"); d.id="bbSetupFold";
+    d.innerHTML="<summary>\u2699\ufe0f Match Setup \u2014 stocks \u00b7 CPU \u00b7 pickups \u00b7 board</summary>";
+    mo.before(d); d.appendChild(mo); if(bb)d.appendChild(bb);
+    if(matchMedia("(min-width: 921px)").matches)d.open=true; }
+}catch(e){}
+/* Rotate prompt + auto-pause while portrait in a match (phones) */
+const rp=document.createElement("div"); rp.id="bbRotate";
+rp.innerHTML="<div class='bb-rot-card'><div class='bb-rot-ic'>\ud83d\udd04</div><b>Rotate your phone</b><span>Blob Bash plays wide \u2014 in landscape the fight fills the whole screen. The match is paused: rotate back and tap Resume.</span></div>";
+document.body.appendChild(rp);
+const checkOrient=()=>{ try{ if(coarse&&document.body.classList.contains("bbr-in-match")&&matchMedia("(orientation: portrait)").matches&&typeof fightLive!=="undefined"&&fightLive&&typeof paused!=="undefined"&&!paused)paused=true; }catch(e){} };
+addEventListener("resize",()=>setTimeout(checkOrient,120));
+addEventListener("orientationchange",()=>setTimeout(checkOrient,120));
+/* The touch pad may never be hidden while a match is live. Task-based
+   guard, NOT a MutationObserver: an observer whose callback mutates the
+   body class it watches re-queues itself forever and hard-blocks the
+   main thread at match start (bisect-proven in Chromium + WebView —
+   the layer with the observer froze both engines at Start; without
+   it, both run clean). A 600 ms interval cannot self-requeue. */
+setInterval(()=>{ try{ if(document.body.classList.contains("bbr-in-match")&&document.body.classList.contains("pad-hidden")&&!(window.BBRPadFix&&BBRPadFix.deliberateHide()))document.body.classList.remove("pad-hidden"); }catch(e){} },600);
+}catch(e){ try{ console.warn("bbr-fix-103",e); }catch(_){} }})();
 </script>
 
 </body>
