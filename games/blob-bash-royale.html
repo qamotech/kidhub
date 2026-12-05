@@ -1516,11 +1516,12 @@ function renderSelect() {
 
     function updateFighter(f, other, input) {
       f.input = input;
+      try { if (f.attack || f.recovery > 0 || f.landingLag > 0 || f.hurt > 0 || f.stun > 0 || f.shieldHeld || f.slam) { for (const b105 of ["punch", "melee", "smash", "grab", "special"]) if (pressedOnce(f, b105, input[b105])) { f.buf105 = b105; f.buf105N = 10; } } } catch (e) {}
       f.faceStart = f.face;
       const wasGrounded = f.ground;
       f.anim += .08 + Math.min(.34, Math.abs(f.vx) * .022);
       const targetTilt = Math.max(-.22, Math.min(.22, f.vx * .018 + f.vy * f.face * .003));
-      f.tilt += (targetTilt - f.tilt) * .18;
+      f.tilt += (targetTilt - f.tilt) * .3;
       if (f.boost > 0) f.boost--;
       if (f.specialCooldown > 0) f.specialCooldown--;
       if (f.pulseGlow > 0) f.pulseGlow--;
@@ -1579,12 +1580,12 @@ function renderSelect() {
         f.attack = null;
         f.recovery = 0;
         startAttack(f, "melee", Math.sign(input.x) || f.face, input.y);
-        floatText(f.x, f.y - 72, "CHAIN", f.color.trail);
+        f.buf105 = null; f.buf105N = 0; floatText(f.x, f.y - 72, "CHAIN", f.color.trail);
       } else if (f.attack?.hit && pressedOnce(f, "special", input.special) && f.specialCooldown <= 0) {
         f.attack = null;
         f.recovery = 0;
         launchPulse(f, input);
-        floatText(f.x, f.y - 72, "PULSE CANCEL", f.color.trail);
+        f.buf105 = null; f.buf105N = 0; floatText(f.x, f.y - 72, "PULSE CANCEL", f.color.trail);
       }
       const shieldWasHeld = f.shieldHeld;
       f.shieldHeld = input.shield && f.shield > 2 && f.stun <= 0 && f.recovery <= 0;
@@ -1611,16 +1612,17 @@ function renderSelect() {
         afterImages.push({ x: f.x, y: f.y, r: f.r, color: f.color.hex, face: f.face, life: .7 });
       }
 
+      if (f.buf105N > 0) { f.buf105N--; if (f.buf105 && !f.attack && f.stun <= 0 && f.hurt <= 0 && f.recovery <= 0 && f.landingLag <= 0 && !f.shieldHeld && !f.slam) { const bt105 = f.buf105; f.buf105 = null; f.buf105N = 0; if (bt105 === "special") launchPulse(f, input); else startAttack(f, bt105, Math.sign(input.x) || f.face, input.y, bt105 === "smash" ? .35 : 0); } }
       if (f.stun <= 0 && f.hurt <= 0 && f.recovery <= 0 && f.landingLag <= 0 && !f.shieldHeld && !f.slam) {
         const speed = 1.08 * f.color.speed * (f.boost > 0 ? 1.08 : 1);
-        f.vx += input.x * speed * (f.stamina > 0 ? 1 : .65);
-        f.vx *= f.ground ? (.8 + (1 - f.color.traction) * .05) : .945;
+        f.vx += input.x * speed * 1.58 * (f.stamina > 0 ? 1 : .65);
+        f.vx *= f.ground ? (Math.abs(input.x) < .08 || (input.x !== 0 && Math.sign(input.x) !== Math.sign(f.vx)) ? .68 : (1 - 1.3 * (1 - (.8 + (1 - f.color.traction) * .05)))) : .945;
         if (Math.abs(input.x) > .08 && !f.attack && !f.charge) f.face = Math.sign(input.x);
         if (Math.abs(input.x) > .85 && Math.abs(f.vx) > 8 && f.dashTrail <= 0) {
           afterImages.push({ x: f.x, y: f.y, r: f.r, color: f.color.hex, face: f.face, life: .42 });
           f.dashTrail = 5;
         }
-        if (pressedOnce(f, "jump", input.jump)) f.jumpBuffer = 7;
+        if (pressedOnce(f, "jump", input.jump)) f.jumpBuffer = 10;
         if (f.jumpBuffer > 0 && (f.jumps > 0 || f.coyote > 0)) {
           const groundedJump = f.ground || f.coyote > 0;
           f.vy = groundedJump ? -19.4 : -16.8;
@@ -1659,7 +1661,7 @@ function renderSelect() {
           f.vy = 0;
           f.ground = true;
           f.jumps = 2;
-          f.coyote = 6;
+          f.coyote = 8;
           if (!wasGrounded && impact > 6) {
             f.squash = Math.max(f.squash, Math.min(.32, impact * .014));
             pop(f.x, p.y, "rgba(255,255,255,.9)", Math.min(24, Math.floor(impact)), Math.min(7, impact * .32));
@@ -1694,7 +1696,7 @@ function renderSelect() {
           break;
         }
       }
-      if (!f.ground && wasGrounded && f.vy >= 0) f.coyote = 6;
+      if (!f.ground && wasGrounded && f.vy >= 0) f.coyote = 8;
       else if (!f.ground && f.coyote > 0) f.coyote--;
 
       if (f.x < -220 || f.x > stage.w + 220 || f.y > stage.h + 230) respawn(f);
@@ -2424,10 +2426,10 @@ function renderSelect() {
       const maxX = Math.max(p1.x, p2.x);
       const center = (minX + maxX) / 2;
       const spread = Math.max(820, maxX - minX + 520);
-      camera.zoom += (Math.min(1, Math.max(.52, 1280 / spread)) - camera.zoom) * .045;
-      camera.x += (center - 640 / camera.zoom - camera.x) * .055;
+      camera.zoom += (Math.min(1, Math.max(.52, 1280 / spread)) - camera.zoom) * .065;
+      camera.x += (center - 640 / camera.zoom - camera.x) * .08;
       camera.x = Math.max(0, Math.min(stage.w - 1280 / camera.zoom, camera.x));
-      camera.y += (-16 - camera.y) * .04;
+      camera.y += (-16 - camera.y) * .055;
     }
 
     function switchBoard() {
@@ -2565,7 +2567,9 @@ function renderSelect() {
     }
 
     function floatText(x, y, text, color) {
+      for (const t of texts) if (Math.abs(t.x - x) < 46 && t.y < y + 6 && t.y > y - 46) y = t.y - 26;
       texts.push({ x, y, text, color, life: 1, vy: -1.2 });
+      if (texts.length > 14) texts.splice(0, texts.length - 14);
     }
 
     function updateParticles() {
@@ -3150,7 +3154,7 @@ function renderSelect() {
       texts.forEach(t => {
         ctx.save();
         ctx.globalAlpha = t.life;
-        ctx.font = "900 30px Baloo 2";
+        ctx.font = "900 24px Baloo 2";
         ctx.textAlign = "center";
         ctx.lineWidth = 5;
         ctx.strokeStyle = "rgba(20,22,45,.82)";
@@ -3315,6 +3319,22 @@ function renderSelect() {
     const BBR_PACE = 1.2;
     window.__bbrPace = BBR_PACE;
     let bbrAcc = 0;
+    let bbrPrevPos = null;
+    function bbrSnapPos() {
+      try { bbrPrevPos = { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, pr: projectiles.map(p => [p, p.x, p.y]) }; }
+      catch (e) { bbrPrevPos = null; }
+    }
+    function bbrRenderFrame() {
+      const a = Math.max(0, Math.min(1, bbrAcc / BBR_STEP_MS));
+      if (!bbrPrevPos || !fightLive || paused || a >= 0.999) { render(); return; }
+      const P = bbrPrevPos, keep = [];
+      const blend = (o, px, py) => { const dx = o.x - px, dy = o.y - py; if (dx * dx + dy * dy > 19600) return; keep.push([o, o.x, o.y]); o.x = px + dx * a; o.y = py + dy * a; };
+      blend(p1, P.x1, P.y1); blend(p2, P.x2, P.y2);
+      for (const pr of P.pr) blend(pr[0], pr[1], pr[2]);
+      window.__bbrInterp = (window.__bbrInterp || 0) + 1;
+      render();
+      for (const k of keep) { k[0].x = k[1]; k[0].y = k[2]; }
+    }
     function stepOnce() {
         gamepadName = "";
         const controls = readControls(0);
@@ -3347,11 +3367,12 @@ function renderSelect() {
       let dt = now - last;
       last = now;
       if (!(dt > 0)) dt = 0; else if (dt > 250) dt = 250;
+      bbrSnapPos();
       bbrAcc += dt * BBR_PACE;
       let steps = 0;
       while (bbrAcc >= BBR_STEP_MS && steps < 5) { stepOnce(); bbrAcc -= BBR_STEP_MS; steps++; }
       if (steps === 5 && bbrAcc >= BBR_STEP_MS) bbrAcc = BBR_STEP_MS * 0.999;
-      render();
+      bbrRenderFrame();
       updateHud();
     }
 
@@ -4574,8 +4595,8 @@ function renderSelect() {
     const minX = Math.min(...fs.map(f => f.x)), maxX = Math.max(...fs.map(f => f.x));
     const center = (minX + maxX) / 2;
     const spread = Math.max(820, maxX - minX + 520);
-    camera.zoom += (Math.min(1, Math.max(.52, 1280 / spread)) - camera.zoom) * .045;
-    camera.x += (center - 640 / camera.zoom - camera.x) * .055;
+    camera.zoom += (Math.min(1, Math.max(.52, 1280 / spread)) - camera.zoom) * .065;
+    camera.x += (center - 640 / camera.zoom - camera.x) * .08;
     camera.x = Math.max(0, Math.min(stage.w - 1280 / camera.zoom, camera.x));
   };
 
@@ -7385,9 +7406,9 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
       const v = stickVec(e);
       knob.style.transform = "translate(calc(-50% + " + v.dx + "px), calc(-50% + " + v.dy + "px))";
       const nx = v.dx / v.max, ny = v.dy / v.max;
-      if (Math.hypot(nx, ny) < 0.3) { STICK_DIRS.forEach(d => touch.delete(d)); return; }
+      if (Math.hypot(nx, ny) < 0.22) { STICK_DIRS.forEach(d => touch.delete(d)); return; }
       const set = (name, on) => { if (on) touch.add(name); else touch.delete(name); };
-      set("right", nx > 0.34); set("left", nx < -0.34); set("down", ny > 0.34); set("up", ny < -0.34);
+      set("right", nx > 0.28); set("left", nx < -0.28); set("down", ny > 0.28); set("up", ny < -0.28);
     }
     function stickEnd() {
       stickId = null;
@@ -8453,7 +8474,7 @@ let t;const wake=()=>{k.classList.remove('kh-dim');clearTimeout(t);t=setTimeout(
       banner.className = ""; void banner.offsetWidth;
       banner.className = "show" + (opts.tone ? " " + opts.tone : "");
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => { banner.classList.remove("show"); }, opts.dur || 1500);
+      hideTimer = setTimeout(() => { banner.classList.remove("show"); }, Math.min(opts.dur || 1500, 1150));
       if (opts.sound) audio.stinger(opts.sound);
       return entry;
     }
@@ -11647,5 +11668,161 @@ body.v104-q2 #v104Rain{display:none!important}
 })();
 </script>
 
+<style id="bbr-v105-css">
+/* ===== Blob Bash v1.0.5 — PLAYTHROUGH POLISH layer =====
+   Nathan's phone report (Dec 5, after v1.0.4): appreciates the SPEED;
+   wants smoother motion, snappier actions, buttons + d-pad 50% smaller,
+   smaller popup messages, and everything spread out so nothing overlaps.
+   All rules are overrides on the shipped layers (same selectors, later
+   in the file wins). No reduced-motion handling, per standing orders. */
+
+/* ---------- controls: ~50% smaller visual footprint ----------
+   stick 150px -> 78px (-48%); knob 62px -> 38px; action/d-pad cells
+   62px -> 45px (kept at the 44px+ reliable-touch floor, gap widened
+   6px -> 9px so fingers don't fat-finger neighbours). */
+#bbrTouchPad .bstick{width:4.9rem;height:4.9rem;border-width:2.5px}
+#bbrTouchPad .bstick-knob{width:2.4rem;height:2.4rem}
+#bbrTouchPad .bstick .dir{font-size:.7rem}
+#bbrTouchPad .dpad{grid-template-columns:repeat(3,2.8rem);grid-template-rows:repeat(2,2.8rem);gap:.55rem}
+#bbrTouchPad .actions{grid-template-columns:repeat(4,2.8rem);grid-template-rows:repeat(2,2.8rem);gap:.55rem}
+#bbrTouchPad button{border-width:2.5px}
+#bbrTouchPad button .ic{font-size:1.02rem}
+#bbrTouchPad button .lb{font-size:.54rem}
+@media (max-width:640px){
+  #bbrTouchPad .bstick{width:4.9rem;height:4.9rem}
+  #bbrTouchPad .bstick-knob{width:2.4rem;height:2.4rem}
+  #bbrTouchPad .dpad{grid-template-columns:repeat(3,2.8rem);grid-template-rows:repeat(2,2.8rem)}
+  #bbrTouchPad .actions{grid-template-columns:repeat(4,2.8rem);grid-template-rows:repeat(2,2.8rem)}
+  #bbrTouchPad button .ic{font-size:1.02rem}
+  #bbrTouchPad button .lb{font-size:.54rem}
+}
+/* immediate press feedback: the pad JS adds .on on pointerdown */
+#bbrTouchPad button.on{transform:scale(.92);filter:brightness(1.35)}
+#bbrTouchPad .bstick.on{box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 18px rgba(255,216,77,.55)}
+/* pause button: 54px -> 44px */
+#bbPauseBtn{width:2.75rem;height:2.75rem;font-size:1.15rem;border-width:2.5px}
+/* one-thumb BIG button: 104px -> 78px, parked above the slimmer pad */
+#v104BigBtn{width:78px;height:78px;border-width:3px;font-size:.85rem;bottom:calc(var(--bbr105-padH,64px) + 30px)}
+/* taunt floater: 58px -> 46px, parked just above the pad instead of mid-screen */
+#bbrTauntBtn{width:46px;height:46px;font-size:1.25rem;bottom:calc(var(--bbr105-padH,64px) + 20px)}
+
+/* ---------- popups: smaller, softer, spread apart ---------- */
+/* centre big text (READY / GO! / GAME!): 15vw (137px @915w) -> capped 64px */
+.bbr-big-text{font-size:min(8.5vw,4rem)}
+/* announcer pill: max 1.7rem -> 1.12rem, tighter padding, higher (11%) so
+   it clears the top-centre callout zone instead of stacking with it */
+.bbr-announcer{font-size:clamp(.78rem,2vw,1.12rem);padding:6px 13px;top:7%}
+/* centre callout banner (FIRST BLOOD / KO! / PERFECT STOCK!):
+   clamp(1.7rem,6vw,3.6rem) -> clamp(1.02rem,3.2vw,1.8rem), thinner frame,
+   gentler entry scale, slightly higher so it never sits on the fighters */
+#bbrCallout{font-size:clamp(1.02rem,3.2vw,1.8rem);border-width:2px;padding:.26em .7em .34em;top:16.5%;
+  box-shadow:5px 5px 0 rgba(0,0,0,.5),0 10px 26px rgba(0,0,0,.45);transition:opacity .18s,transform .18s}
+@media (max-width:640px){#bbrCallout{top:15%}}
+/* DI / TECH / PARRY event strip: was bottom:5.4rem, running behind the
+   pad (only fragments visible at its edges). Lifted to its own band
+   above the timer pill, clear of stick and buttons. */
+#bbrDefenseStrip{bottom:calc(var(--bbr105-padH,64px) + 44px)}
+/* achievement toast: 360px -> 272px wide, icon 48 -> 34 */
+.bbr-achievement{width:min(272px,calc(100vw - 24px));padding:8px;grid-template-columns:34px 1fr;gap:8px;border-radius:12px}
+.bbr-achievement i{width:34px;height:34px;font-size:17px;border-radius:10px}
+.bbr-achievement span{font-size:.66rem}
+/* forge toast: smaller text, parked above the pad (was bottom:110px fixed,
+   which collided with the old tall pad's second row) */
+#v104Toast{font-size:.78rem;padding:.34rem .8rem;bottom:calc(var(--bbr105-padH,64px) + 88px)}
+/* the wide match-timer pill sat at bottom:.65rem — directly behind the
+   pad's second row, only its edge fragments visible (playthrough
+   screenshot). Lifted above the pad + rage bars; the toast rides
+   higher still so the three centred strips never stack. */
+.bbr-hud-timer{bottom:calc(var(--bbr105-padH,64px) + 48px)}
+/* rage bars: lifted clear of the pad (were bottom:6px, hidden behind the
+   pad's second row in every v1.0.4 fight screenshot). The +16 accounts
+   for the pad's own 10px bottom offset + a 6px air gap. */
+#v104Rage{bottom:calc(var(--bbr105-padH,64px) + 16px)}
+/* wind chip: was top-centre, colliding with the HEAVIEST HIT badge zone;
+   moved to the top-left under the HUD */
+#v104Wind{left:10px;right:auto;transform:none;top:8px}
+
+/* ---------- HUD smoothing ---------- */
+.bar i{transition:width .15s ease-out}
+
+/* ---------- dialogs: compact + breathing room ---------- */
+/* pause/results overlays were position:absolute inside a taller flow
+   ancestor — the results dialog centered at top:-53px in a 412px
+   viewport (measured). Pin them to the viewport they visually cover. */
+.bbr-pause,.bbr-results{padding:10px;position:fixed;inset:0}
+/* dialogs can never exceed the screen: the stock results dialog is
+   680px tall — in a 412px phone-landscape viewport it overflowed top
+   and bottom (verified by measurement). Cap + scroll instead. */
+.bbr-dialog{padding:16px;max-height:calc(100dvh - 20px);overflow-y:auto}
+#bbrResults .bbr-dialog{padding:12px}
+/* the results overlay's grid has FOUR children (injected victory /
+   records panels share it), so grid centring lands the dialog off-
+   screen (measured top:-53px, head clipped). Centre the dialog
+   absolutely inside the fixed overlay instead — immune to siblings.
+   (A legacy layer also zooms dialogs to .7; un-zoomed here, the
+   max-height cap keeps it on screen.) */
+#bbrResults .bbr-dialog{zoom:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,calc(100vw - 20px))}
+#v104CardImg{max-width:150px}
+.bbr-dialog h2{font-size:clamp(1.65rem,5vw,3rem)}
+.bbr-dialog p{margin:8px 0 12px}
+.bbr-dialog-actions{gap:10px}
+.bbr-result-grid{gap:6px;margin:12px 0}
+.bbr-result-stat{padding:7px}
+.bbr-result-stat b{font-size:1.02rem}
+
+/* ---------- no-overlap discipline ----------
+   While any dialog/modal is up (pause, results, Battle Lab, shop,
+   target smash), the fight pad + floaters fade out of the way and stop
+   eating taps — in v1.0.4 the pad sat ON the pause dialog and covered
+   Resume / Restart / Quit (playthrough screenshot, build105/shots). */
+body.bbr-phone.bbr-in-match.bbr105-dialog #bbrTouchPad{opacity:.14!important;pointer-events:none!important}
+/* rage bars belong to the fight, not to dialogs: in v1.0.5's first
+   verification pass they sat across the pause dialog's lower buttons */
+body.bbr105-dialog #v104Rage{display:none!important}
+body.bbr105-dialog #bbrTauntBtn{opacity:.14!important;pointer-events:none!important}
+body.bbr105-dialog #v104BigBtn{opacity:.14!important;pointer-events:none!important}
+
+</style>
+<script id="bbr-v105-polish">
+/* ===== Blob Bash v1.0.5 — PLAYTHROUGH POLISH layer (JS) =====
+   Two jobs, both interval-based (NO MutationObserver — the v1.0.3
+   observer freeze is the standing lesson):
+   1. --bbr105-padH: measured touch-pad height, so rage bars / toast /
+      taunt / one-thumb button park exactly above the pad at any size.
+   2. Dialog guard: while a pause/results/modal dialog is open, the
+      body gets .bbr105-dialog and the pad fades out of the way (CSS). */
+(() => { try {
+  "use strict";
+  const rootEl = document.documentElement;
+  const padH = () => {
+    let h = 64;
+    try {
+      const pad = document.getElementById("bbrTouchPad");
+      if (pad && document.body.classList.contains("bbr-in-match")) {
+        const r = pad.getBoundingClientRect();
+        if (r && r.height > 20) h = Math.round(r.height);
+      }
+    } catch (e) {}
+    rootEl.style.setProperty("--bbr105-padH", h + "px");
+    return h;
+  };
+  const dialogOpen = () => {
+    try {
+      if (document.querySelector("#bbrPause.show, #bbrResults.show, .bbr-modal[aria-hidden='false'], .v104-panel.open")) return true;
+    } catch (e) {}
+    return false;
+  };
+  const sync = () => {
+    padH();
+    try { document.body.classList.toggle("bbr105-dialog", dialogOpen()); } catch (e) {}
+  };
+  sync();
+  setInterval(sync, 500);
+  addEventListener("resize", () => setTimeout(padH, 120));
+  addEventListener("orientationchange", () => setTimeout(padH, 160));
+  window.__bbr105 = { version: "1.0.5", padH, dialogOpen };
+} catch (e) { try { console.warn("bbr-v105-polish", e); } catch (_) {} } })();
+
+</script>
 </body>
 </html>
