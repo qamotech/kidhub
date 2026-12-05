@@ -2120,6 +2120,8 @@ function renderSelect() {
       }
       if (target.shieldHeld && !attacker.attack.grab) {
         target.shield = Math.max(0, target.shield - attacker.attack.damage * 3.2);
+        const chip104 = attacker.attack.damage * (attacker.color ? attacker.color.punch : 1) * .12;
+        target.damage += chip104; addDealtDamage(attacker, chip104);
         target.vx += attacker.attack.dx * 3.2;
         pop(target.x, target.y, "#77fff0", 24, 7);
         shake = Math.max(shake, 4);
@@ -10872,6 +10874,777 @@ addEventListener("orientationchange",()=>setTimeout(checkOrient,120));
    it, both run clean). A 600 ms interval cannot self-requeue. */
 setInterval(()=>{ try{ if(document.body.classList.contains("bbr-in-match")&&document.body.classList.contains("pad-hidden")&&!(window.BBRPadFix&&BBRPadFix.deliberateHide()))document.body.classList.remove("pad-hidden"); }catch(e){} },600);
 }catch(e){ try{ console.warn("bbr-fix-103",e); }catch(_){} }})();
+</script>
+
+<style id="bbr-v104-css">
+/* ===== Blob Bash v1.0.4 — FORGE layer (24 suggestions) ===== */
+/* Modes row on the select screen: compact chips, play path stays short */
+#v104Modes{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:center;margin:.35rem auto;max-width:980px}
+#v104Modes .v104-mode{pointer-events:auto;cursor:pointer;border:2px solid rgba(255,255,255,.35);background:rgba(10,16,40,.85);color:#fff;border-radius:999px;padding:.42rem .8rem;font:800 .92rem Nunito,system-ui,sans-serif;letter-spacing:.02em}
+#v104Modes .v104-mode:active{transform:scale(.96)}
+#v104Modes .v104-mode.daily{border-color:#ffb13b}
+#v104Modes .v104-mode.ladder{border-color:#ffd84d}
+#v104Modes .v104-mode.shop{border-color:#54f4d2}
+#v104Modes .v104-coins{color:#ffd84d;font-weight:1000}
+/* Settings block inside the existing Match Setup fold */
+#v104Settings{border-top:1px dashed rgba(255,255,255,.25);margin-top:.5rem;padding-top:.5rem;display:grid;gap:.4rem}
+#v104Settings .v104-srow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font:700 .86rem Nunito,system-ui,sans-serif;color:#eaf2ff}
+#v104Settings label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
+#v104Settings select{background:#0d1440;color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:8px;padding:.28rem .45rem;font:700 .86rem Nunito,system-ui,sans-serif}
+#v104Settings .v104-pat{cursor:pointer;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:.28rem .55rem;font:800 .84rem Nunito,system-ui,sans-serif}
+/* Rage meters */
+#v104Rage{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:none;gap:14px;z-index:60;pointer-events:none}
+body.bbr-in-match #v104Rage{display:flex}
+#v104Rage .v104-ragebar{width:118px}
+#v104Rage .v104-ragebar .lb{font:1000 .6rem Nunito,system-ui,sans-serif;color:#ffd84d;text-align:center;letter-spacing:.12em;text-shadow:0 1px 3px #000}
+#v104Rage .v104-ragebar .tr{height:9px;border:1.5px solid rgba(255,255,255,.65);border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden}
+#v104Rage .v104-ragebar .fl{height:100%;width:0%;background:linear-gradient(90deg,#ff9a2f,#ff2f73);border-radius:99px}
+#v104Rage .v104-ragebar.full .fl{background:linear-gradient(90deg,#ffd84d,#fff2a8)}
+#v104Rage .v104-ragebar.full .lb{color:#fff2a8}
+/* Weather */
+#v104Rain{position:absolute;inset:0;pointer-events:none;z-index:40;display:none;background:repeating-linear-gradient(105deg,transparent 0 13px,rgba(174,226,255,.34) 13px 14.5px,transparent 14.5px 29px);animation:v104rain .45s linear infinite}
+#v104Rain.show{display:block}
+@keyframes v104rain{from{background-position:0 -60px}to{background-position:-18px 60px}}
+#v104Wind{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:41;display:none;background:rgba(5,10,28,.72);color:#bdf3ff;border:1.5px solid rgba(189,243,255,.6);border-radius:999px;padding:.14rem .6rem;font:900 .74rem Nunito,system-ui,sans-serif;pointer-events:none}
+#v104Wind.show{display:block}
+/* Frenzy vignette */
+#v104Frenzy{position:absolute;inset:0;pointer-events:none;z-index:39;display:none;box-shadow:inset 0 0 90px 26px rgba(255,47,115,.5)}
+#v104Frenzy.show{display:block;animation:v104frenzypulse .5s ease-in-out infinite alternate}
+@keyframes v104frenzypulse{from{box-shadow:inset 0 0 70px 18px rgba(255,47,115,.35)}to{box-shadow:inset 0 0 110px 34px rgba(255,47,115,.6)}}
+/* Overlays: shop + target smash */
+.v104-panel{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:rgba(3,6,18,.78);padding:12px}
+.v104-panel.open{display:flex}
+.v104-card{background:linear-gradient(180deg,#131c4a,#0a1030);border:2.5px solid #ffd84d;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px;color:#fff;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.v104-card h2{margin:.1rem 0 .3rem;font:1000 1.35rem Nunito,system-ui,sans-serif}
+.v104-card .sub{color:#bcd2ff;font:700 .85rem Nunito,system-ui,sans-serif;margin-bottom:.6rem}
+.v104-item{display:flex;align-items:center;gap:.6rem;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:.5rem .6rem;margin:.4rem 0;background:rgba(255,255,255,.05)}
+.v104-item .nm{flex:1;font:800 .95rem Nunito,system-ui,sans-serif}
+.v104-item .pr{color:#ffd84d;font:1000 .9rem Nunito,system-ui,sans-serif}
+.v104-item button{cursor:pointer;border-radius:9px;border:2px solid rgba(255,255,255,.4);background:#27358d;color:#fff;font:900 .82rem Nunito,system-ui,sans-serif;padding:.35rem .7rem}
+.v104-item button.eq{background:#1d7a4f;border-color:#54f4d2}
+.v104-item button:disabled{opacity:.45;cursor:default}
+.v104-close{cursor:pointer;margin-top:.7rem;width:100%;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:#7a1030;color:#fff;font:1000 .95rem Nunito,system-ui,sans-serif;padding:.55rem}
+/* Target smash */
+#v104SmashArea{position:relative;height:52vh;min-height:300px;border:2px dashed rgba(255,255,255,.35);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(84,244,210,.12),rgba(0,0,0,.25))}
+.v104-target{position:absolute;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 40% 35%,#ff8fb5,#e01e5a);font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;animation:v104drift 2.4s ease-in-out infinite alternate;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.v104-target.gold{background:radial-gradient(circle at 40% 35%,#fff2a8,#ffb13b)}
+@keyframes v104drift{from{transform:translate(0,0)}to{transform:translate(var(--dx,40px),var(--dy,26px))}}
+#v104SmashHud{display:flex;gap:1rem;font:1000 1rem Nunito,system-ui,sans-serif;color:#ffd84d;margin-bottom:.5rem}
+/* Results dances */
+@keyframes v104bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.04)}}
+@keyframes v104spin{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.05)}}
+@keyframes v104wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes v104wobble{0%,100%{transform:rotate(0)}30%{transform:rotate(2.4deg)}60%{transform:rotate(-2.4deg)}}
+#bbrResults.v104-dance-bounce #bbrWinner{animation:v104bounce .45s ease-in-out infinite alternate}
+#bbrResults.v104-dance-spin #bbrWinner{animation:v104spin .4s ease-in-out infinite alternate}
+#bbrResults.v104-dance-wiggle #bbrWinner{animation:v104wiggle .5s ease-in-out infinite}
+#bbrResults.v104-dance-bounce #bbrResultBrief,#bbrResults.v104-dance-spin #bbrResultBrief,#bbrResults.v104-dance-wiggle #bbrResultBrief{animation:v104wobble 1.3s ease-in-out infinite}
+#v104CardImg{display:block;max-width:230px;width:100%;margin:.6rem auto .2rem;border:3px solid #ffd84d;border-radius:12px}
+#v104CardSave{display:block;margin:.3rem auto;cursor:pointer;border-radius:9px;border:2px solid rgba(255,255,255,.45);background:#27358d;color:#fff;font:900 .85rem Nunito,system-ui,sans-serif;padding:.4rem .8rem}
+/* Toast */
+#v104Toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);z-index:3200;background:rgba(5,10,28,.92);color:#ffd84d;border:2px solid #ffd84d;border-radius:999px;padding:.45rem 1rem;font:1000 .92rem Nunito,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#v104Toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* One-thumb big button */
+#v104BigBtn{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:2200;width:104px;height:104px;border-radius:50%;border:4px solid #ffd84d;background:radial-gradient(circle at 38% 32%,#ff8fb5,#c21847);color:#fff;font:1000 1rem Nunito,system-ui,sans-serif;display:none;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+body.v104-onethumb #v104BigBtn.on{display:block}
+body.v104-onethumb .bbr-touch-pad .actions,body.v104-onethumb [data-rt="punch"],body.v104-onethumb [data-rt="melee"],body.v104-onethumb [data-rt="smash"],body.v104-onethumb [data-rt="special"]{visibility:hidden}
+/* Locked turtle card */
+.character-card.v104-locked{filter:grayscale(.9) brightness(.6)}
+.character-card.v104-locked::after{content:"🔒 SECRET";display:flex;position:absolute;inset:auto 6px 6px auto;background:rgba(0,0,0,.75);color:#ffd84d;border-radius:8px;padding:.15rem .45rem;font:1000 .72rem Nunito,system-ui,sans-serif}
+/* Auto quality scaler tiers */
+body.v104-q1 #bbrFx{display:none!important}
+body.v104-q2 #v104Rain{display:none!important}
+/* KO card canvas zoom handled inline on #game */
+
+</style>
+<script id="bbr-v104-forge">
+/* ===== Blob Bash v1.0.4 — FORGE layer: all 24 suggestions =====
+   One self-contained layer on top of the v1.0.3 engine. Every feature
+   is defensive: a missing global disables that feature, never the game.
+   NO MutationObserver anywhere (v1.0.3 freeze lesson) — watchers are
+   rAF/interval tasks that cannot self-requeue. */
+(() => { try {
+  if (window.BBRForge104) return;
+  const A = window.BBRAscension; if (!A) return;
+  const q = s => document.querySelector(s);
+  const clampI = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  const DBG = { haptics: 0, hapticSuppressed: 0, announcer: [], riffs: [], zoom: null, scaler: { tier: 0, fps: 0 }, lastCard: null, cardUrl: "", gimmick: "", magnetPulls: 0, frenzySeen: false, supers: 0, dashes: 0 };
+  window.__v104 = DBG;
+
+  /* ================= store (item 13/14/9/10 state) ================= */
+  const KEY = "bbr-v104";
+  const DANCES = ["bounce", "spin", "wiggle"], ENTRANCES = ["none", "sparkle", "rocket"], TRAILS = ["none", "stars", "rainbow"], PATTERNS = ["none", "stripes", "stars", "galaxy"], PERSONALITIES = ["shuffle", "jumper", "blocker", "spammer"];
+  const SHOP = [
+    { id: "dance:spin", kind: "dance", val: "spin", name: "🌀 Spin Dance", price: 60 },
+    { id: "dance:wiggle", kind: "dance", val: "wiggle", name: "〰️ Wiggle Dance", price: 60 },
+    { id: "entrance:sparkle", kind: "entrance", val: "sparkle", name: "✨ Sparkle Entrance", price: 80 },
+    { id: "entrance:rocket", kind: "entrance", val: "rocket", name: "🚀 Rocket Entrance", price: 120 },
+    { id: "trail:stars", kind: "trail", val: "stars", name: "⭐ Star Trail", price: 100 },
+    { id: "trail:rainbow", kind: "trail", val: "rainbow", name: "🌈 Rainbow Trail", price: 150 }
+  ];
+  const KNOWN_OWNED = ["dance:bounce"].concat(SHOP.map(i => i.id));
+  const S = { version: 1, coins: 0, owned: ["dance:bounce"], dance: "bounce", entrance: "none", trail: "none",
+    patternP1: "none", patternP2: "none", daily: { last: "", streak: 0, best: 0 }, ladderBest: 0,
+    prefs: { haptics: true, oneThumb: false, weather: true, wacky: false, personality: "shuffle" } };
+  function sanitize(o) {
+    if (!o || typeof o !== "object") return;
+    S.coins = clampI(o.coins, 0, 999999, 0);
+    if (Array.isArray(o.owned)) S.owned = [...new Set(o.owned.filter(id => KNOWN_OWNED.includes(id)))];
+    if (!S.owned.includes("dance:bounce")) S.owned.push("dance:bounce");
+    if (DANCES.includes(o.dance)) S.dance = o.dance;
+    if (ENTRANCES.includes(o.entrance)) S.entrance = o.entrance;
+    if (TRAILS.includes(o.trail)) S.trail = o.trail;
+    if (PATTERNS.includes(o.patternP1)) S.patternP1 = o.patternP1;
+    if (PATTERNS.includes(o.patternP2)) S.patternP2 = o.patternP2;
+    if (o.daily && typeof o.daily === "object") { S.daily.last = typeof o.daily.last === "string" ? o.daily.last.slice(0, 10) : ""; S.daily.streak = clampI(o.daily.streak, 0, 9999, 0); S.daily.best = clampI(o.daily.best, 0, 9999, 0); }
+    S.ladderBest = clampI(o.ladderBest, 0, 999, 0);
+    if (o.prefs && typeof o.prefs === "object") { S.prefs.haptics = o.prefs.haptics !== false; S.prefs.oneThumb = !!o.prefs.oneThumb; S.prefs.weather = o.prefs.weather !== false; S.prefs.wacky = !!o.prefs.wacky; if (PERSONALITIES.includes(o.prefs.personality)) S.prefs.personality = o.prefs.personality; }
+  }
+  try { sanitize(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  save(); /* migration: new fields materialize with defaults; every old key untouched */
+
+  /* ================= tiny synth: announcer + riffs (items 19/23) =================
+     Sequenced-kit style formant chirps through the game's own audio
+     rules. NO device TTS / speechSynthesis anywhere — standing ban. */
+  let AC = null;
+  const muted = () => { try { return A.config.audio === "mute"; } catch (e) { return false; } };
+  const ac = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} return AC; };
+  function tone(f0, f1, delay, dur, type, vol, bp) {
+    if (muted()) return; const c = ac(); if (!c) return;
+    try {
+      const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+      fl.type = "bandpass"; fl.frequency.value = bp || 850; fl.Q.value = 1.05;
+      o.type = type || "sawtooth"; o.frequency.setValueAtTime(Math.max(30, f0), t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      const v = (vol || .18) * (A.config.audio === "low" ? .5 : 1);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .018); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(fl); fl.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
+    } catch (e) {}
+  }
+  function say(kind) {
+    DBG.announcer.push(kind);
+    if (kind === "ready") { tone(300, 520, 0, .11); tone(360, 620, .12, .13); }
+    else if (kind === "go") { tone(480, 990, 0, .24, "sawtooth", .3); tone(240, 495, 0, .24, "square", .12); }
+    else if (kind === "firstblood") { tone(720, 320, 0, .1); tone(650, 270, .1, .1); tone(560, 190, .2, .17); }
+    else if (kind === "ko") { tone(920, 110, 0, .5, "sawtooth", .32); tone(170, 55, .04, .42, "square", .2); }
+    else if (kind === "super") { tone(220, 1400, 0, .3, "sawtooth", .3); tone(110, 700, .02, .3, "square", .16); }
+    else if (kind === "frenzy") { tone(820, 820, 0, .07, "square", .2, 2400); tone(820, 820, .09, .07, "square", .2, 2400); tone(980, 1240, .18, .14, "sawtooth", .24); }
+    else if (kind === "coin") { tone(880, 1320, 0, .07, "triangle", .2, 3000); }
+    else if (kind === "win") { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, i * .09, .13, "triangle", .2, 1600)); }
+  }
+  const SCALE = [262, 294, 330, 392, 440, 523, 587];
+  function riff(fighter, idx) {
+    DBG.riffs.push(fighter && fighter.id);
+    const base = (idx || 0) % 5, seq = [base, (base + 2) % 7, (base + 4) % 7, (base + 1) % 7];
+    seq.forEach((n, i) => tone(SCALE[n], SCALE[n], i * .085, .11, "triangle", .22, 1500));
+  }
+
+  /* ================= haptics (item 15) ================= */
+  function buzz(p) {
+    if (!S.prefs.haptics) { DBG.hapticSuppressed++; return; }
+    DBG.haptics++;
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+  }
+
+  /* ================= turtle fighter (item 22) ================= */
+  const turtleUnlocked = () => (A.career.kos || 0) >= 25 || (A.career.wins || 0) >= 8;
+  try {
+    if (typeof colors !== "undefined" && !colors.some(c => c.id === "turtle")) {
+      colors.push({ id: "turtle", name: "Shelly Tank", signature: "Shell Slam", role: "Tank", hex: "#3fae5a", punch: 1.08, speed: .62, shield: 1.5, stun: 0, gravity: 0, range: 1.05, weight: 1.5, traction: 1.25, stamina: 1.2, trail: "#b8ffd0", pulseBase: "green", emblem: "🐢" });
+    }
+    if (typeof FIGHTER_TILTS !== "undefined" && !FIGHTER_TILTS.turtle) FIGHTER_TILTS.turtle = { ftilt: ["Shell Hook", 1.1, 1.02], utilt: ["Neck Launcher", 1.02, 1.06], dtilt: ["Shell Sweep", 1.14, 1.04], dash: ["Shell Rush", 1.2, 1.12] };
+    if (typeof FIGHTER_AERIALS !== "undefined" && !FIGHTER_AERIALS.turtle) FIGHTER_AERIALS.turtle = { nair: ["Shell Spin", 1.08, 1.04], fair: ["Tank Charge", 1.12, 1.08], bair: ["Shell Heel", 1.1, 1.1], uair: ["Neck Upper", 1, 1.04], dair: ["Shell Meteor", 1.14, 1.18] };
+    if (typeof renderSelect === "function") renderSelect();
+  } catch (e) {}
+
+  /* ================= DOM: modes row + settings + overlays ================= */
+  const shell = q(".stage-shell");
+  const el = (tag, id, cls, html) => { const d = document.createElement(tag); if (id) d.id = id; if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
+  const toast = msg => { const t = q("#v104Toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200); };
+  document.body.appendChild(el("div", "v104Toast"));
+  if (shell) {
+    shell.appendChild(el("div", "v104Rain"));
+    shell.appendChild(el("div", "v104Wind", null, "💨 WIND →"));
+    shell.appendChild(el("div", "v104Frenzy"));
+    const rage = el("div", "v104Rage", null,
+      "<div class='v104-ragebar' id='v104Rage1'><div class='lb'>P1 RAGE</div><div class='tr'><div class='fl'></div></div></div>" +
+      "<div class='v104-ragebar' id='v104Rage2'><div class='lb'>P2 RAGE</div><div class='tr'><div class='fl'></div></div></div>");
+    shell.appendChild(rage);
+  }
+  const modesRow = el("div", "v104Modes");
+  modesRow.innerHTML =
+    "<button type='button' class='v104-mode daily' id='v104Daily'>📅 Daily Bash</button>" +
+    "<button type='button' class='v104-mode ladder' id='v104Ladder'>🏆 Ladder</button>" +
+    "<button type='button' class='v104-mode' id='v104SmashBtn'>🎯 Target Smash</button>" +
+    "<button type='button' class='v104-mode shop' id='v104ShopBtn'>🪙 Shop · <span class='v104-coins' id='v104Coins'>0</span></button>";
+  try {
+    const fold = q("#bbSetupFold"), sel = q("#selectScreen");
+    if (fold && fold.parentElement) fold.parentElement.insertBefore(modesRow, fold);
+    else if (sel) sel.appendChild(modesRow);
+    const settings = el("div", "v104Settings", null,
+      "<div class='v104-srow'><b>✨ v1.0.4</b>" +
+      "<label>🤖 CPU style <select id='v104SetPersonality'><option value='shuffle'>🎲 Shuffle</option><option value='jumper'>🦘 Jumper</option><option value='blocker'>🛡️ Blocker</option><option value='spammer'>🌀 Spammer</option></select></label>" +
+      "<label><input type='checkbox' id='v104SetWacky'> 🎲 Random wacky round</label>" +
+      "<label><input type='checkbox' id='v104SetWeather'> 🌦️ Weather</label>" +
+      "<label><input type='checkbox' id='v104SetHaptics'> 📳 Hit haptics</label>" +
+      "<label><input type='checkbox' id='v104SetOneThumb'> 👆 One-thumb pad</label></div>" +
+      "<div class='v104-srow'><span>🌈 Patterns:</span><button type='button' class='v104-pat' id='v104PatP1'>P1 · None</button><button type='button' class='v104-pat' id='v104PatP2'>P2 · None</button>" +
+      "<span id='v104PatHint' style='color:#bcd2ff'></span></div>");
+    if (fold) fold.appendChild(settings); else if (sel) sel.appendChild(settings);
+  } catch (e) {}
+  /* shop panel (item 13) */
+  const shopPanel = el("div", "v104ShopPanel", "v104-panel");
+  shopPanel.innerHTML = "<div class='v104-card'><h2>🪙 Coin Shop</h2><div class='sub'>Blob Bash v1.0.4 · cosmetics only, earned coins only — no real money, ever. Balance: <b class='v104-coins' id='v104ShopCoins'>0</b> 🪙</div><div id='v104ShopItems'></div><button type='button' class='v104-close' id='v104ShopClose'>Close</button></div>";
+  document.body.appendChild(shopPanel);
+  function renderShop() {
+    const box = q("#v104ShopItems"); if (!box) return;
+    q("#v104ShopCoins").textContent = S.coins;
+    box.innerHTML = "";
+    SHOP.forEach(item => {
+      const owned = S.owned.includes(item.id), equipped = S[item.kind] === item.val;
+      const row = el("div", null, "v104-item", "<span class='nm'>" + item.name + "</span><span class='pr'>" + (owned ? "owned" : item.price + " 🪙") + "</span>");
+      const b = el("button", null, equipped ? "eq" : "", equipped ? "✔ Equipped" : owned ? "Equip" : "Buy");
+      b.disabled = equipped || (!owned && S.coins < item.price);
+      b.addEventListener("click", () => {
+        if (!owned) { if (S.coins < item.price) return; S.coins -= item.price; S.owned.push(item.id); say("coin"); toast("Bought " + item.name + "!"); }
+        S[item.kind] = item.val; save(); renderShop(); syncCoins();
+      });
+      row.appendChild(b); box.appendChild(row);
+    });
+  }
+  /* target smash panel (item 12) */
+  const smashPanel = el("div", "v104SmashPanel", "v104-panel");
+  smashPanel.innerHTML = "<div class='v104-card'><h2>🎯 Target Smash</h2><div class='sub'>Smash targets before the clock runs out — 3 🪙 each, ⭐ gold = 10 🪙!</div><div id='v104SmashHud'><span id='v104SmashTime'>⏱ 20.0</span><span id='v104SmashScore'>🎯 0</span><span id='v104SmashCoins'>🪙 0</span></div><div id='v104SmashArea'></div><button type='button' class='v104-close' id='v104SmashQuit'>End Round</button></div>";
+  document.body.appendChild(smashPanel);
+  const SM = { open: false, score: 0, coins: 0, left: 0, timer: null, spawn: null, cb: null };
+  function smashHud() { const t = q("#v104SmashTime"), s = q("#v104SmashScore"), c = q("#v104SmashCoins"); if (t) t.textContent = "⏱ " + Math.max(0, SM.left).toFixed(1); if (s) s.textContent = "🎯 " + SM.score; if (c) c.textContent = "🪙 " + SM.coins; }
+  function spawnTarget() {
+    const area = q("#v104SmashArea"); if (!area || area.querySelectorAll(".v104-target").length >= 6) return;
+    const gold = Math.random() < .12, t = el("button", null, "v104-target" + (gold ? " gold" : ""), gold ? "⭐" : "🎯");
+    t.type = "button";
+    t.style.left = (4 + Math.random() * 84) + "%"; t.style.top = (6 + Math.random() * 76) + "%";
+    t.style.setProperty("--dx", (Math.random() * 90 - 45) + "px"); t.style.setProperty("--dy", (Math.random() * 60 - 30) + "px");
+    t.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+    t.addEventListener("pointerdown", ev => { ev.preventDefault(); SM.score++; SM.coins += gold ? 10 : 3; tone(gold ? 1200 : 800, gold ? 1800 : 1100, 0, .07, "triangle", .2, 2800); t.remove(); smashHud(); });
+    area.appendChild(t);
+  }
+  function openSmash(cb) {
+    if (SM.open) return; SM.open = true; SM.cb = cb || null; SM.score = 0; SM.coins = 0; SM.left = 20;
+    q("#v104SmashArea").innerHTML = ""; smashPanel.classList.add("open"); smashHud();
+    SM.timer = setInterval(() => { SM.left = Math.round((SM.left - .1) * 10) / 10; smashHud(); if (SM.left <= 0) closeSmash(); }, 100);
+    SM.spawn = setInterval(spawnTarget, 620); spawnTarget(); spawnTarget();
+  }
+  function closeSmash() {
+    if (!SM.open) return; SM.open = false;
+    clearInterval(SM.timer); clearInterval(SM.spawn);
+    smashPanel.classList.remove("open");
+    if (SM.coins > 0) { S.coins += SM.coins; save(); syncCoins(); }
+    toast("🎯 Target Smash: +" + SM.coins + " 🪙");
+    const cb = SM.cb; SM.cb = null; if (cb) setTimeout(cb, 350);
+  }
+
+  /* ================= shared state ================= */
+  const MATCH = { live: false, mode: null, order: [], idx: 0, kosBefore: 0, personality: "jumper", forceWacky: null, prevMods: null };
+  const FR = { frenzy: false };
+  const W = { active: false, kind: null, dir: 1 };
+  const EV = { firstBlood: false, goSaid: false, cdCue: -1 };
+  let SNAP = null;
+  const st = f => { if (!f._v104) f._v104 = { rage: 0, lastDmg: f.damage, lastStocks: f.stocks, tapDir: 0, tapT: -99, prevDir: 0, dashT: 0, dashDir: 1, dashCd: 0, airDashed: false, magCd: 0, wasGround: f.ground, superPending: false }; return f._v104; };
+  function syncCoins() { document.querySelectorAll(".v104-coins").forEach(n => n.textContent = S.coins); }
+  syncCoins();
+
+  /* ================= item 1 dash / 3 rage / 5 magnet / 22 shell / 24 wind / 7 gimmicks ================= */
+  let TRAMP = null, MVPLAT = null;
+  function setupGimmicks() {
+    TRAMP = null; MVPLAT = null;
+    try {
+      const b = boards[boardIndex]; if (!b) return;
+      if (b.theme === "cloud" || b.theme === "crystal") {
+        const cands = platforms.filter(p => !p.main); cands.sort((x, y) => x.y - y.y); TRAMP = cands[0] || null;
+      }
+      if (b.theme === "harbor" || b.theme === "jungle") {
+        const cands = platforms.filter(p => !p.main); MVPLAT = cands[Math.floor(cands.length / 2)] || null;
+        if (MVPLAT && MVPLAT._mvBase === undefined) MVPLAT._mvBase = MVPLAT.x;
+      }
+    } catch (e) {}
+  }
+  function doSuper(f, other, s) {
+    s.rage = 0; DBG.supers++;
+    try {
+      other.damage += 15; other.vx = (other.x >= f.x ? 1 : -1) * 24; other.vy = -13; other.hurt = Math.max(other.hurt || 0, 18);
+      if (typeof ringBurst === "function") ringBurst(other.x, other.y, f.color.hex, 2.1);
+      if (typeof floatText === "function") floatText(other.x, other.y - 96, "💥 RAGE SLAM!", "#ff5252");
+      if (typeof shake !== "undefined") shake = Math.max(shake, 14);
+    } catch (e) {}
+    A.announce("💥 RAGE SLAM!", 1500); say("super"); buzz(34);
+  }
+  try {
+    const baseUF = updateFighter;
+    updateFighter = function (f, other, input) {
+      const s = st(f); let inp = input;
+      /* dash: double-tap direction (item 1) */
+      const dir = inp.x > .62 ? 1 : inp.x < -.62 ? -1 : 0;
+      if (dir !== 0 && s.prevDir === 0) {
+        if (dir === s.tapDir && matchFrames - s.tapT <= 20 && s.dashCd <= 0 && (f.ground || !s.airDashed)) {
+          s.dashT = 11; s.dashDir = dir; s.dashCd = 42; if (!f.ground) s.airDashed = true; DBG.dashes++;
+          if (typeof pop === "function") pop(f.x, f.y + 16, f.color.trail, 8, 4);
+        }
+        s.tapDir = dir; s.tapT = matchFrames;
+      }
+      s.prevDir = dir;
+      if (s.dashCd > 0) s.dashCd--; if (s.magCd > 0) s.magCd--;
+      /* turtle shell-guard: crouch = guard (item 22) */
+      if (f.color && f.color.id === "turtle" && inp.y > .6 && f.ground) inp = Object.assign({}, inp, { shield: true, y: 0 });
+      /* rage super replaces the normal special at full meter (item 3) */
+      if (inp.special && s.rage >= 100 && f.specialCooldown <= 0) { inp = Object.assign({}, inp, { special: false }); s.superPending = true; }
+      /* frenzy pace (item 6) */
+      if (FR.frenzy && typeof fightLive !== "undefined" && fightLive) inp = Object.assign({}, inp, { x: inp.x * 1.3 });
+      baseUF(f, other, inp);
+      /* dash sustain */
+      if (s.dashT > 0) { f.vx = s.dashDir * 15.5; if (matchFrames % 2 === 0 && typeof pop === "function") pop(f.x, f.y + 12, f.color.trail, 2, 2); s.dashT--; }
+      if (f.ground) s.airDashed = false;
+      /* magnet grab at mid range (item 5) */
+      if (inp.grab && s.magCd <= 0 && other) {
+        const d = Math.abs(other.x - f.x);
+        if (d > 170 && d < 430 && Math.abs(other.y - f.y) < 170) {
+          other.vx += Math.sign(f.x - other.x) * 3.4; DBG.magnetPulls++;
+          if (typeof floatText === "function" && Math.random() < .35) floatText(other.x, other.y - 82, "🧲 MAGNET!", "#ffd84d");
+          s.magCd = 80;
+        }
+      }
+      /* weather wind (item 24) */
+      if (W.active && W.kind === "wind") f.vx += W.dir * .055;
+      /* rage fill from damage taken (item 3) */
+      const dd = f.damage - s.lastDmg; if (dd > 0) s.rage = Math.min(100, s.rage + dd * .85);
+      s.lastDmg = f.damage;
+      if (s.superPending) { s.superPending = false; doSuper(f, other, s); }
+      /* stage gimmicks (item 7) */
+      try {
+        const b = boards[boardIndex], th = b && b.theme;
+        if (TRAMP && (th === "cloud" || th === "crystal")) {
+          if (f.ground && !s.wasGround && Math.abs((f.y + f.r) - TRAMP.y) < 12 && f.x >= TRAMP.x - 12 && f.x <= TRAMP.x + TRAMP.w + 12) {
+            f.vy = -17.5; f.ground = false; DBG.gimmick = "bounce:" + th;
+            if (typeof pop === "function") pop(f.x, TRAMP.y, "#ffffff", 14, 5);
+            if (typeof floatText === "function") floatText(f.x, TRAMP.y - 42, "🌀 BOUNCE!", "#8ef6ff");
+          }
+        }
+        if (th === "dojo" || th === "tempest") {
+          if (matchFrames % 420 < 110) { f.vx += th === "dojo" ? .16 : .22; if (matchFrames % 30 === 0 && typeof pop === "function") pop(80, 260 + (matchFrames * 7) % 320, "#bdf3ff", 2, 3); if (!DBG.gimmick) DBG.gimmick = "fan:" + th; }
+        }
+        if (MVPLAT && (th === "harbor" || th === "jungle")) {
+          const bb = boards[boardIndex];
+          if (bb._mv104 !== matchFrames) {
+            bb._mv104 = matchFrames;
+            const nx = MVPLAT._mvBase + Math.sin(matchFrames * .011) * 120, dx = nx - MVPLAT.x; MVPLAT.x = nx;
+            [p1, p2].forEach(g => { if (g && g.ground && Math.abs((g.y + g.r) - MVPLAT.y) < 9 && g.x >= MVPLAT.x - dx - 30 && g.x <= MVPLAT.x - dx + MVPLAT.w + 30) g.x += dx; });
+            DBG.gimmick = "moving:" + th;
+          }
+        }
+        if (th === "glacier" && f.iceSlide) DBG.gimmick = "slide:glacier";
+        if (th === "foundry" && (f.lavaTick || 0) > 0) DBG.gimmick = "lava:foundry";
+        if (th === "armada") DBG.gimmick = "moving:armada";
+      } catch (e) {}
+      s.wasGround = f.ground;
+    };
+  } catch (e) {}
+  /* hit feedback: first blood + hit haptics (items 19/15) */
+  try {
+    const baseHC = hitCheck;
+    hitCheck = function (a, t) {
+      const before = t.damage; baseHC(a, t); const dealt = t.damage - before;
+      if (dealt > 0) {
+        if (!EV.firstBlood && typeof matchStarted !== "undefined" && matchStarted) { EV.firstBlood = true; say("firstblood"); try { A.announce("🩸 FIRST BLOOD!", 1300); } catch (e) {} }
+        buzz(dealt >= 16 ? 26 : 10);
+      }
+    };
+  } catch (e) {}
+  /* CPU personalities (item 8) */
+  try {
+    const baseCPU = cpuInput;
+    cpuInput = function (self, other) {
+      const inp = baseCPU(self, other);
+      const per = S.prefs.personality === "shuffle" ? MATCH.personality : S.prefs.personality;
+      if (per === "jumper") { if (self.ground && Math.random() < .055) inp.jump = true; }
+      else if (per === "blocker") { if (other.attack && Math.abs(other.x - self.x) < 300 && Math.random() < .8) inp.shield = true; }
+      else if (per === "spammer") { if (self.specialCooldown <= 0 && Math.random() < .35) inp.special = true; else if (inp.special && Math.random() < .5) inp.special = false; if (Math.random() < .05) inp.punch = true; }
+      return inp;
+    };
+  } catch (e) {}
+  /* patterns + turtle shell + trail cosmetics (items 14/22/13) */
+  function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .45 : r; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill(); }
+  try {
+    const baseDF = drawFighter;
+    drawFighter = function (f) {
+      baseDF(f);
+      try {
+        if (f.color && f.color.id === "turtle") {
+          ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.tilt || 0);
+          ctx.fillStyle = "#2e7d4f"; ctx.strokeStyle = "#1d5233"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 4, f.r * .98, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 4, f.r * .6, Math.PI, 0); ctx.stroke();
+          ctx.restore();
+        }
+        const pat = f === p1 ? S.patternP1 : f === p2 ? S.patternP2 : "none";
+        if (pat && pat !== "none") {
+          ctx.save(); ctx.beginPath(); ctx.arc(f.x, f.y, f.r * .92, 0, Math.PI * 2); ctx.clip();
+          ctx.translate(f.x, f.y); ctx.rotate(f.tilt || 0); ctx.globalAlpha = .5; ctx.strokeStyle = "#ffffff"; ctx.fillStyle = "#ffffff";
+          if (pat === "stripes") { ctx.lineWidth = 6; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 18 - 30, -f.r); ctx.lineTo(i * 18 - 8, f.r); ctx.stroke(); } }
+          else if (pat === "stars") { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; star(ctx, Math.cos(a) * f.r * .5, Math.sin(a) * f.r * .5, 6.5); } }
+          else if (pat === "galaxy") { for (let i = 0; i < 14; i++) { const a = i * 2.4, d = i * (f.r / 14); ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 2.2, 0, Math.PI * 2); ctx.fill(); } }
+          ctx.restore();
+        }
+        if (f === p1 && S.trail !== "none" && Math.abs(f.vx) > 3 && matchFrames % 3 === 0) {
+          ctx.save(); const tx = f.x - f.face * (f.r + 6), ty = f.y + Math.sin(matchFrames * .5) * 5;
+          if (S.trail === "stars") { ctx.fillStyle = "#ffd84d"; star(ctx, tx, ty, 7); }
+          else { ctx.fillStyle = "hsl(" + (matchFrames * 7 % 360) + ",95%,65%)"; ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+      } catch (e) {}
+    };
+  } catch (e) {}
+
+  /* ================= frenzy (item 6) ================= */
+  let hatTimer = null;
+  function frenzyHats(on) {
+    if (on && !hatTimer) hatTimer = setInterval(() => { if (!FR.frenzy) { frenzyHats(false); return; } tone(6200, 6200, 0, .03, "square", .045, 5000); }, 200);
+    if (!on && hatTimer) { clearInterval(hatTimer); hatTimer = null; }
+  }
+  function frenzyCheck() {
+    try {
+      const timer = Number(A.config.timer);
+      if (timer > 0 && fightLive && countdown <= 0 && !(A.match && A.match.sudden)) {
+        const rem = timer - matchFrames / (60 * (window.__bbrPace || 1));
+        if (rem <= 10 && rem > 0 && !FR.frenzy) {
+          FR.frenzy = true; DBG.frenzySeen = true; say("frenzy"); frenzyHats(true);
+          try { A.announce("⚡ FRENZY — FINAL 10 SECONDS!", 1800); } catch (e) {}
+          const fz = q("#v104Frenzy"); if (fz) fz.classList.add("show");
+        }
+        if (rem <= 0 && FR.frenzy) FR.frenzy = false;
+      } else if (!fightLive && FR.frenzy) FR.frenzy = false;
+      if (!FR.frenzy) { frenzyHats(false); const fz = q("#v104Frenzy"); if (fz) fz.classList.remove("show"); }
+    } catch (e) {}
+  }
+
+  /* ================= auto quality scaler (item 18) ================= */
+  const SC = { frames: 0, last: performance.now(), badSince: 0, goodSince: 0 };
+  function scalerTick(now) {
+    SC.frames++;
+    if (now - SC.last >= 1000) {
+      const fps = Math.round(SC.frames * 1000 / (now - SC.last)); SC.frames = 0; SC.last = now;
+      DBG.scaler.fps = fps;
+      if (fps < 45 && fps > 0) { if (!SC.badSince) SC.badSince = now; SC.goodSince = 0; }
+      else if (fps > 56) { if (!SC.goodSince) SC.goodSince = now; SC.badSince = 0; }
+      else { SC.badSince = 0; SC.goodSince = 0; }
+      if (SC.badSince && now - SC.badSince >= 1500 && DBG.scaler.tier < 2) {
+        DBG.scaler.tier++; SC.badSince = 0;
+        document.body.classList.add("v104-q" + DBG.scaler.tier);
+        if (DBG.scaler.tier >= 2) { try { window.__bbrShadow = 0; } catch (e) {} }
+      } else if (SC.goodSince && now - SC.goodSince >= 4000 && DBG.scaler.tier > 0) {
+        document.body.classList.remove("v104-q" + DBG.scaler.tier);
+        DBG.scaler.tier--; SC.goodSince = 0;
+      }
+    }
+  }
+
+  /* ================= one-thumb pad (item 16) ================= */
+  const bigBtn = el("button", "v104BigBtn", null, "👊<br>BIG");
+  bigBtn.type = "button"; document.body.appendChild(bigBtn);
+  try {
+    let t0 = 0, lastTap = 0;
+    const pulse = name => { try { if (typeof touch !== "undefined") { touch.add(name); setTimeout(() => { try { touch.delete(name); } catch (e) {} }, 115); } } catch (e) {} };
+    bigBtn.addEventListener("pointerdown", ev => { ev.preventDefault(); t0 = performance.now(); });
+    bigBtn.addEventListener("pointerup", ev => {
+      ev.preventDefault(); const dur = performance.now() - t0, now = performance.now();
+      if (dur >= 280) pulse("special");
+      else if (now - lastTap < 300) { pulse("jump"); lastTap = 0; }
+      else { pulse("punch"); lastTap = now; }
+    });
+  } catch (e) {}
+  function syncOneThumb() { document.body.classList.toggle("v104-onethumb", S.prefs.oneThumb); bigBtn.classList.toggle("on", S.prefs.oneThumb); }
+
+  /* ================= match lifecycle ================= */
+  const todayStr = (d) => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const yesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return todayStr(d); };
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function dailyPick() {
+    const s = todayStr(); let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const rnd = mulberry32(h >>> 0);
+    const foes = colors.map((c, i) => i).filter(i => colors[i].id !== "turtle" || turtleUnlocked());
+    return { fighter: foes[Math.floor(rnd() * foes.length)], board: Math.floor(rnd() * boards.length), wacky: ["moon", "giant", "tiny", "slippery"][Math.floor(rnd() * 4)] };
+  }
+  function windChip() { const w = q("#v104Wind"); if (w) w.textContent = W.dir > 0 ? "💨 WIND →" : "← WIND 💨"; }
+  function onMatchStart() {
+    MATCH.live = true; EV.firstBlood = false; EV.goSaid = false; EV.cdCue = -1;
+    FR.frenzy = false; frenzyHats(false); SNAP = null;
+    MATCH.personality = ["jumper", "blocker", "spammer"][Math.floor(Math.random() * 3)];
+    MATCH.kosBefore = A.career.kos || 0;
+    [p1, p2].forEach(f => { if (!f) return; const s = st(f); s.rage = 0; s.lastDmg = f.damage; s.lastStocks = f.stocks; s.airDashed = false; s.dashCd = 0; s.dashT = 0; });
+    setupGimmicks();
+    /* wacky random round (item 4) */
+    MATCH.prevMods = null; MATCH.slippery = false;
+    try {
+      const M = window.BBRRevampModifiers;
+      const want = MATCH.forceWacky || (S.prefs.wacky ? ["moon", "giant", "tiny", "slippery"][Math.floor(Math.random() * 4)] : null);
+      if (want && M) {
+        MATCH.prevMods = M.active(); MATCH.prevMods.forEach(id => M.set(id, false));
+        if (want === "slippery") MATCH.slippery = true; else M.set(want, true);
+        A.announce("🎲 WACKY ROUND: " + want.toUpperCase() + "!", 1600); DBG.gimmick = "wacky:" + want;
+      }
+    } catch (e) {}
+    MATCH.forceWacky = null;
+    /* weather roll (item 24) */
+    W.active = !!S.prefs.weather; W.kind = W.active ? (Math.random() < .5 ? "rain" : "wind") : null; W.dir = Math.random() < .5 ? -1 : 1;
+    const rain = q("#v104Rain"), wind = q("#v104Wind");
+    if (rain) rain.classList.toggle("show", W.active && W.kind === "rain");
+    if (wind) { wind.classList.toggle("show", W.active && W.kind === "wind"); windChip(); }
+  }
+  function entranceFx() {
+    try {
+      if (S.entrance === "sparkle" && typeof pop === "function") { pop(p1.x, p1.y - 20, "#fff2a8", 26, 7); pop(p1.x, p1.y - 20, p1.color.trail, 18, 6); }
+      if (S.entrance === "rocket" && typeof pop === "function") { for (let i = 0; i < 5; i++) pop(p1.x, p1.y + 60 - i * 26, "#ffb13b", 8, 5); if (typeof floatText === "function") floatText(p1.x, p1.y - 90, "🚀", "#ffd84d"); }
+    } catch (e) {}
+  }
+  function zoomPunch(loser) {
+    try {
+      const gc = q("#game"); if (!gc) return;
+      const ox = (loser.x / 1600 * 100).toFixed(1) + "%", oy = (loser.y / 720 * 100).toFixed(1) + "%";
+      gc.style.transformOrigin = ox + " " + oy; gc.style.transition = "transform .1s ease-out"; gc.style.transform = "scale(1.3)";
+      DBG.zoom = { scale: 1.3, at: Date.now() };
+      setTimeout(() => { gc.style.transition = "transform .45s ease-in"; gc.style.transform = "scale(1)"; }, 640);
+      setTimeout(() => { gc.style.transform = ""; gc.style.transition = ""; }, 1150);
+    } catch (e) {}
+  }
+  function onKO(loser) {
+    say("ko"); buzz([40, 60, 40]); zoomPunch(loser);
+    if (loser.stocks <= 0) {
+      try { const gc = q("#game"); if (gc) { SNAP = document.createElement("canvas"); SNAP.width = gc.width; SNAP.height = gc.height; SNAP.getContext("2d").drawImage(gc, 0, 0); } } catch (e) {}
+    }
+  }
+  function composeCard() {
+    try {
+      const gc = q("#game"); if (!gc) return;
+      const c = document.createElement("canvas"); c.width = 800; c.height = 1000; const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, 1000); grad.addColorStop(0, "#141a3d"); grad.addColorStop(1, "#05070f");
+      g.fillStyle = grad; g.fillRect(0, 0, 800, 1000);
+      g.fillStyle = "#ffd84d"; g.textAlign = "center";
+      const fitC = (txt, maxW, px, wt) => { let s = px; g.font = wt + " " + s + "px Nunito, sans-serif"; while (g.measureText(txt).width > maxW && s > 18) { s -= 2; g.font = wt + " " + s + "px Nunito, sans-serif"; } return txt; };
+      g.fillText(fitC("🏆 " + (typeof matchWinner !== "undefined" ? matchWinner : "") + " WINS", 736, 52, "1000"), 400, 74);
+      const src = SNAP || gc; g.drawImage(src, 20, 104, 760, 342);
+      g.strokeStyle = "#ffd84d"; g.lineWidth = 6; g.strokeRect(20, 104, 760, 342);
+      g.fillStyle = "#eaf2ff"; g.textAlign = "left";
+      const brief = (q("#bbrResultBrief") || {}).textContent || "", time = (q("#bbrResultTime") || {}).textContent || "";
+      const hits = (q("#bbrResultHits") || {}).textContent || "0", dmg = (q("#bbrResultDamage") || {}).textContent || "0";
+      g.font = "800 30px Nunito, sans-serif"; g.fillText(fitC(brief, 712, 30, "800"), 44, 520); g.font = "800 30px Nunito, sans-serif"; g.fillText("⏱ Time: " + time, 44, 576); g.fillText("🥊 Total hits: " + hits, 44, 632);
+      g.fillText("💥 Top damage: " + dmg + "%", 44, 688); g.fillText("🪙 Coins: " + S.coins, 44, 744);
+      g.fillStyle = "#8ef6ff"; g.font = "1000 34px Nunito, sans-serif"; g.textAlign = "center";
+      g.fillText("BLOB BASH ROYALE · v1.0.4", 400, 950);
+      const url = c.toDataURL("image/png");
+      DBG.lastCard = { len: url.length, png: url.indexOf("data:image/png") === 0 }; DBG.cardUrl = url;
+      let img = q("#v104CardImg");
+      if (!img) {
+        img = el("img", "v104CardImg"); img.alt = "KO replay card";
+        const host = q("#bbrResults .results-card") || q("#bbrResults"); if (host) host.appendChild(img);
+        const b = el("button", "v104CardSave", null, "💾 Save KO Card"); b.type = "button";
+        b.addEventListener("click", () => {
+          try {
+            if (window.BbDownload && BbDownload.save) BbDownload.save("blobbash-ko-card.png", "image/png", DBG.cardUrl.split(",")[1]);
+            else { const a = document.createElement("a"); a.href = DBG.cardUrl; a.download = "blobbash-ko-card.png"; document.body.appendChild(a); a.click(); a.remove(); }
+            toast("💾 KO card saved!");
+          } catch (e) { toast("Card export failed"); }
+        });
+        if (host) host.appendChild(b);
+      }
+      img.src = url;
+    } catch (e) { DBG.lastCard = { error: String(e && e.message || e) }; }
+  }
+  function onResults() {
+    MATCH.live = false;
+    const res = q("#bbrResults");
+    /* victory dance + loser wobble (item 20) */
+    if (res) { res.classList.remove("v104-dance-bounce", "v104-dance-spin", "v104-dance-wiggle"); res.classList.add("v104-dance-" + S.dance); }
+    /* coins (item 13) */
+    const win = typeof matchWinner !== "undefined" && matchWinner === "PLAYER 1";
+    const kosDelta = Math.max(0, (A.career.kos || 0) - MATCH.kosBefore);
+    let earned = (win ? 25 : 5) + kosDelta * 5;
+    if (MATCH.mode === "daily" && win && MATCH.dailyReward) earned += 50;
+    if (MATCH.mode === "ladder" && win) earned += 40;
+    S.coins += earned;
+    /* daily streak (item 9) */
+    if (MATCH.mode === "daily") {
+      if (win) {
+        if (MATCH.dailyReward) { S.daily.streak = S.daily.last === yesterdayStr() ? S.daily.streak + 1 : 1; S.daily.last = todayStr(); S.daily.best = Math.max(S.daily.best, S.daily.streak); }
+        say("win");
+      } else { S.daily.streak = 0; S.daily.last = todayStr(); }
+      MATCH.mode = null;
+    }
+    /* ladder flow (items 10/12) */
+    if (MATCH.mode === "ladder") {
+      if (win) {
+        const cleared = MATCH.idx + 1;
+        S.ladderBest = Math.max(S.ladderBest, cleared);
+        if (cleared >= 8) {
+          A.career.ladderCrowns = (A.career.ladderCrowns || 0) + 1; try { A.saveCareer(); } catch (e) {}
+          try { A.unlock("ladder-crown", "🏆 Ladder Champion", "Cleared all 8 ladder rungs."); } catch (e) {}
+          toast("🏆 LADDER CROWNED! 👑"); MATCH.mode = null;
+        } else {
+          MATCH.idx = cleared; MATCH.mode = "ladder-next";
+          setTimeout(() => { if (MATCH.mode === "ladder-next") { MATCH.mode = "ladder"; openSmash(() => ladderNext()); } }, 900);
+        }
+      } else {
+        S.ladderBest = Math.max(S.ladderBest, MATCH.idx); MATCH.mode = null; toast("🏆 Ladder over — cleared " + MATCH.idx + "/8");
+      }
+    }
+    save(); syncCoins();
+    if (earned > 0) setTimeout(() => toast("+" + earned + " 🪙 coins!"), 500);
+    /* restore wacky mods */
+    try { const M = window.BBRRevampModifiers; if (M && MATCH.prevMods) { ["moon", "giant", "tiny", "vampire", "chaos"].forEach(id => M.set(id, false)); MATCH.prevMods.forEach(id => M.set(id, true)); } } catch (e) {}
+    MATCH.prevMods = null; MATCH.slippery = false;
+    const rain = q("#v104Rain"), wind = q("#v104Wind"); if (rain) rain.classList.remove("show"); if (wind) wind.classList.remove("show"); W.active = false;
+    checkPatternUnlocks();
+    composeCard();
+  }
+  /* ================= modes (items 9/10) ================= */
+  function hideResults() { const res = q("#bbrResults"); if (res) res.classList.remove("show"); }
+  function startDaily() {
+    const pick = dailyPick();
+    MATCH.mode = "daily"; MATCH.dailyReward = S.daily.last !== todayStr(); MATCH.forceWacky = pick.wacky;
+    try { p2Choice = pick.fighter; boardIndex = pick.board; gameMode = "cpu"; selectedCpu = S.daily.streak >= 3 ? "spicy" : "normal"; } catch (e) {}
+    hideResults(); try { renderSelect(); } catch (e) {}
+    toast("📅 Daily Bash — " + colors[pick.fighter].name + " · " + boards[pick.board].name);
+    try { startMatch(); } catch (e) {}
+    updateDailyBtn();
+  }
+  const LADDER_CPU = ["easy", "easy", "normal", "normal", "spicy", "spicy", "legend", "legend"];
+  function startLadder() {
+    const boss = colors.findIndex(c => c.id === "terra");
+    const idxs = colors.map((c, i) => i).filter(i => i !== boss && (colors[i].id !== "turtle" || turtleUnlocked()));
+    for (let i = idxs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+    MATCH.order = idxs.slice(0, 7); if (boss >= 0) MATCH.order.push(boss); else if (idxs[7] !== undefined) MATCH.order.push(idxs[7]);
+    MATCH.idx = 0; MATCH.mode = "ladder";
+    try { p2Choice = MATCH.order[0]; selectedCpu = LADDER_CPU[0]; gameMode = "cpu"; } catch (e) {}
+    hideResults(); try { renderSelect(); } catch (e) {}
+    toast("🏆 Ladder — 8 blobs, boss on top!");
+    try { startMatch(); } catch (e) {}
+  }
+  function ladderNext() {
+    try { p2Choice = MATCH.order[MATCH.idx]; selectedCpu = LADDER_CPU[MATCH.idx]; gameMode = "cpu"; } catch (e) {}
+    hideResults(); try { renderSelect(); } catch (e) {}
+    toast("🏆 Ladder rung " + (MATCH.idx + 1) + "/8 — " + colors[MATCH.order[MATCH.idx]].name);
+    try { startMatch(); } catch (e) {}
+  }
+  /* ================= unlocks (items 14/22) ================= */
+  const PAT_UNLOCK = { stripes: 3, stars: 10, galaxy: 20 };
+  const patternUnlocked = p => p === "none" || (A.career.wins || 0) >= (PAT_UNLOCK[p] || 0);
+  function checkPatternUnlocks() {
+    try {
+      if ((A.career.wins || 0) >= 3) A.unlock("pattern-stripes", "🌈 Stripes Unlocked!", "Win 3 matches to earn the Stripes pattern.");
+      if ((A.career.wins || 0) >= 10) A.unlock("pattern-stars", "🌈 Stars Unlocked!", "Win 10 matches to earn the Stars pattern.");
+      if ((A.career.wins || 0) >= 20) A.unlock("pattern-galaxy", "🌈 Galaxy Unlocked!", "Win 20 matches to earn the Galaxy pattern.");
+    } catch (e) {}
+    syncPatternBtns();
+  }
+  function syncPatternBtns() {
+    const b1 = q("#v104PatP1"), b2 = q("#v104PatP2"), hint = q("#v104PatHint");
+    if (b1) b1.textContent = "P1 · " + S.patternP1[0].toUpperCase() + S.patternP1.slice(1);
+    if (b2) b2.textContent = "P2 · " + S.patternP2[0].toUpperCase() + S.patternP2.slice(1);
+    if (hint) hint.textContent = "unlock: Stripes 3W · Stars 10W · Galaxy 20W (you: " + (A.career.wins || 0) + "W)";
+  }
+  function cyclePattern(side) {
+    const cur = side === 1 ? S.patternP1 : S.patternP2;
+    let n = PATTERNS.indexOf(cur);
+    for (let k = 0; k < PATTERNS.length; k++) { n = (n + 1) % PATTERNS.length; if (patternUnlocked(PATTERNS[n])) break; }
+    if (side === 1) S.patternP1 = PATTERNS[n]; else S.patternP2 = PATTERNS[n];
+    save(); syncPatternBtns();
+  }
+  function updateDailyBtn() {
+    const b = q("#v104Daily"); if (!b) return;
+    b.textContent = "📅 Daily Bash" + (S.daily.streak > 0 ? " 🔥×" + S.daily.streak : "") + (S.daily.last === todayStr() ? " ✓" : "");
+  }
+  /* ================= wiring ================= */
+  try {
+    q("#v104Daily").addEventListener("click", startDaily);
+    q("#v104Ladder").addEventListener("click", startLadder);
+    q("#v104SmashBtn").addEventListener("click", () => openSmash(null));
+    q("#v104ShopBtn").addEventListener("click", () => { renderShop(); shopPanel.classList.add("open"); });
+    q("#v104ShopClose").addEventListener("click", () => shopPanel.classList.remove("open"));
+    q("#v104SmashQuit").addEventListener("click", closeSmash);
+    const sp = q("#v104SetPersonality"), sw = q("#v104SetWacky"), swe = q("#v104SetWeather"), sh = q("#v104SetHaptics"), so = q("#v104SetOneThumb");
+    if (sp) { sp.value = S.prefs.personality; sp.addEventListener("change", () => { S.prefs.personality = sp.value; save(); }); }
+    if (sw) { sw.checked = S.prefs.wacky; sw.addEventListener("change", () => { S.prefs.wacky = sw.checked; save(); }); }
+    if (swe) { swe.checked = S.prefs.weather; swe.addEventListener("change", () => { S.prefs.weather = swe.checked; save(); }); }
+    if (sh) { sh.checked = S.prefs.haptics; sh.addEventListener("change", () => { S.prefs.haptics = sh.checked; save(); }); }
+    if (so) { so.checked = S.prefs.oneThumb; so.addEventListener("change", () => { S.prefs.oneThumb = so.checked; save(); syncOneThumb(); }); }
+    const pp1 = q("#v104PatP1"), pp2 = q("#v104PatP2");
+    if (pp1) pp1.addEventListener("click", () => cyclePattern(1));
+    if (pp2) pp2.addEventListener("click", () => cyclePattern(2));
+  } catch (e) {}
+  syncOneThumb(); syncPatternBtns(); updateDailyBtn(); checkPatternUnlocks();
+  /* ================= watcher loop ================= */
+  let lastRes = false, rageCache = { a: -1, b: -1 };
+  function rageHud() {
+    try {
+      const b1 = q("#v104Rage1 .fl"), b2 = q("#v104Rage2 .fl"), w1 = q("#v104Rage1"), w2 = q("#v104Rage2");
+      if (!b1 || !p1 || !p2) return;
+      const a = Math.round(st(p1).rage), b = Math.round(st(p2).rage);
+      if (a !== rageCache.a) { b1.style.width = a + "%"; if (w1) w1.classList.toggle("full", a >= 100); rageCache.a = a; }
+      if (b !== rageCache.b) { b2.style.width = b + "%"; if (w2) w2.classList.toggle("full", b >= 100); rageCache.b = b; }
+    } catch (e) {}
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    scalerTick(now || performance.now());
+    try {
+      const started = typeof matchStarted !== "undefined" && matchStarted;
+      if (!started) MATCH.live = false;
+      const resEl = q("#bbrResults"), resShow = !!(resEl && resEl.classList.contains("show"));
+      if (started && !MATCH.live && !resShow) onMatchStart();
+      if (resShow && !lastRes) onResults();
+      lastRes = resShow;
+      if (started && typeof fightLive !== "undefined") {
+        if (countdown <= 0 && !EV.goSaid && fightLive) { EV.goSaid = true; say("go"); entranceFx(); }
+        if (countdown > 0) { const cue = Math.ceil(countdown / 60); if (cue !== EV.cdCue && cue >= 1 && cue <= 3) { EV.cdCue = cue; say("ready"); } }
+        [p1, p2].forEach(f => { if (!f) return; const s = st(f); if (s.lastStocks != null && f.stocks < s.lastStocks) onKO(f); s.lastStocks = f.stocks; });
+        frenzyCheck();
+        if (MATCH.slippery && fightLive) [p1, p2].forEach(f => { if (f && f.ground) f.vx *= 1.006; });
+        if (W.active && W.kind === "wind" && matchFrames > 0 && matchFrames % 480 === 0) { W.dir *= -1; windChip(); }
+        rageHud();
+      }
+    } catch (e) {}
+  }
+  requestAnimationFrame(loop);
+  /* ================= select-screen sync: riffs + turtle lock (items 23/22) ================= */
+  let lastP1 = -1, lastP2 = -1, turtleCheered = false;
+  setInterval(() => {
+    try {
+      updateDailyBtn();
+      const sel = q("#selectScreen"), visible = sel && !sel.classList.contains("hidden");
+      if (typeof p1Choice !== "undefined") {
+        if (lastP1 === -1) { lastP1 = p1Choice; lastP2 = p2Choice; }
+        else if (visible) {
+          if (p1Choice !== lastP1) { riff(colors[p1Choice], p1Choice); lastP1 = p1Choice; }
+          if (p2Choice !== lastP2) { riff(colors[p2Choice], p2Choice); lastP2 = p2Choice; }
+        } else { lastP1 = p1Choice; lastP2 = p2Choice; }
+      }
+      const tIdx = colors.findIndex(c => c.id === "turtle");
+      if (tIdx >= 0) {
+        const un = turtleUnlocked();
+        const cards = document.querySelectorAll(".character-card");
+        if (cards[tIdx]) cards[tIdx].classList.toggle("v104-locked", !un);
+        if (!un && (p1Choice === tIdx || p2Choice === tIdx)) {
+          if (p1Choice === tIdx) p1Choice = 0;
+          if (p2Choice === tIdx) p2Choice = 4;
+          try { renderSelect(); } catch (e) {}
+          toast("🐢 ??? — win 8 matches or land 25 KOs to reveal the secret fighter!");
+        }
+        if (un && !turtleCheered) { turtleCheered = true; try { A.unlock("turtle-friend", "🐢 Shelly Tank Revealed!", "The secret turtle blob joins the roster."); renderSelect(); } catch (e) {} }
+      }
+    } catch (e) {}
+  }, 450);
+  window.BBRForge104 = { version: "1.0.4", store: S, save, debug: DBG, match: MATCH, startDaily, startLadder, ladderNext, openSmash, closeSmash, dailyPick, say, riff, syncCoins };
+} catch (e) { try { console.warn("bbr-forge-104", e); } catch (_) {} }
+})();
 </script>
 
 </body>
